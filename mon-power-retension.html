@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>Mon Power Re-sagging &amp; Re-tensioning Assessment</title>
   <link rel="stylesheet" href="suite.css?v=20261125-2">
-  <link rel="stylesheet" href="mon-power-retension.css">
+  <link rel="stylesheet" href="mon-power-retension.css?v=20261201-2">
 </head>
 <body class="tool mon">
 <main class="wrap assessment">
@@ -23,12 +23,13 @@
     <h2>Communication re-tensioning</h2>
     <div class="assessment-grid">
       <form class="assessment-form">
-        <label for="comm-type">Attachment type</label>
+        <label for="comm-type">Wire type</label>
         <select id="comm-type" name="type">
           <option value="">Select type</option>
-          <option value="telco">Telco</option>
-          <option value="catv">CATV</option>
-          <option value="other">Other communication cable</option>
+          <option value="fiber">Fiber optic</option>
+          <option value="telco">Telco / copper</option>
+          <option value="catv">CATV / coaxial</option>
+          <option value="other">Other / unknown</option>
         </select>
         <div class="measurement" data-measure="existing"></div>
         <div class="measurement" data-measure="proposed"></div>
@@ -56,6 +57,17 @@
           <option value="multiplex">Multiplex secondary</option>
           <option value="other">Other / unknown</option>
         </select>
+        <label for="power-wire">Wire type</label>
+        <select id="power-wire" name="wire" disabled>
+          <option value="">Select wire type</option>
+          <option value="6-duplex">#6 Duplex — #6 ACSR neutral</option>
+          <option value="4-triplex">#4 Triplex — #4 AAAC neutral</option>
+          <option value="1-0-triplex">1/0 Triplex — 1/0 ACSR neutral</option>
+          <option value="4-0-triplex">4/0 Triplex — 2/0 ACSR neutral</option>
+          <option value="1-0-quadruplex">1/0 Quadruplex — 1/0 ACSR neutral</option>
+          <option value="4-0-quadruplex">4/0 Quadruplex — 4/0 ACSR neutral</option>
+          <option value="other">Other / unknown</option>
+        </select>
         <div class="measurement" data-measure="existing"></div>
         <div class="measurement" data-measure="proposed"></div>
         <div class="measurement" data-measure="minimum"></div>
@@ -72,7 +84,7 @@
   </section>
   <noscript>Enable JavaScript to use the assessment.</noscript>
 </main>
-<script src="mon-power-retension-core.js"></script>
-<script src="mon-power-retension-app.js"></script>
+<script src="mon-power-retension-core.js?v=20261201-2"></script>
+<script src="mon-power-retension-app.js?v=20261201-2"></script>
 </body>
 </html>
