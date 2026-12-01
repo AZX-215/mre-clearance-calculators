@@ -39,6 +39,17 @@
     "primary-795-aac": "795 kcmil AAC (Arbutus)"
   };
   const neutralTypes = Object.fromEntries(Object.entries(primaryTypes).map(([key, name]) => [key.replace(/^primary-/, "neutral-"), name]));
+  const standards = {
+    "6-duplex": "04-622", "4-triplex": "04-624", "1-0-triplex": "04-626",
+    "4-0-triplex": "04-628", "1-0-quadruplex": "04-636", "4-0-quadruplex": "04-638",
+    "primary-4-acsr": "04-600", "primary-2-aaac": "04-601", "primary-1-0-acsr": "04-602",
+    "primary-336-4-aac": "04-604", "primary-477-acsr": "04-605",
+    "primary-636-aac": "04-606", "primary-795-aac": "04-609"
+  };
+  function standardFor(type) {
+    const id = standards[type.replace(/^neutral-/, "primary-")];
+    return id ? "CS " + id : "";
+  }
   function warning(mode, type) {
     if (mode === "power" && (type === "primary" || type === "open-secondary" || Object.hasOwn(primaryTypes, type))) return { blocked: true, text: "FirstEnergy excludes this conductor type from re-sagging." };
     if (mode === "communications" && (type === "telco" || type === "catv")) return { blocked: false, text: "Cable weight and suitability require engineering review." };
@@ -55,6 +66,7 @@
   function reference(mode, type) {
     if (mode === "power" && Object.hasOwn(powerTypes, type)) return {
       wire: powerTypes[type],
+      standard: standardFor(type),
       source: "FirstEnergy Construction Standards, Multiplex Secondary Sag Tables",
       note: "Use the applicable approved standard for engineering review."
     };
@@ -65,11 +77,13 @@
     };
     if (mode === "power" && Object.hasOwn(primaryTypes, type)) return {
       wire: primaryTypes[type],
+      standard: standardFor(type),
       source: "FirstEnergy Construction Standards, Primary Sag Tables",
       note: "Excluded from re-sagging."
     };
     if (mode === "power" && Object.hasOwn(neutralTypes, type)) return {
       wire: neutralTypes[type] + " — Neutral",
+      standard: standardFor(type),
       source: "FirstEnergy Construction Standards, bare conductor references; West Virginia MRE Procedure Document",
       note: "Confirm neutral suitability for any field adjustment separately."
     };
