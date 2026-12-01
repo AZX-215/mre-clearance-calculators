@@ -44,7 +44,7 @@ A lightweight, browser-based toolkit for utility design and make-ready engineeri
 
 - Separate Communications and Power tabs with independent locally saved inputs.
 - Compare measured clearance and engineering-approved proposed clearance against an entered minimum, in whole feet and inches.
-- Flags documented excluded power categories and communication types requiring review. No tension settings or field adjustment instructions are generated.
+- Wire-type selection identifies documented multiplex conductor constructions and communication cable categories. Excluded or unidentified types disable measurement entry. No tension settings or field adjustment instructions are generated.
 
 ### Feet & Inches
 
