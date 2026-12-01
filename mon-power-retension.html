@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Mon Power Re-sagging &amp; Re-tensioning Assessment</title>
+  <link rel="stylesheet" href="suite.css?v=20261125-2">
+  <link rel="stylesheet" href="mon-power-retension.css">
+</head>
+<body class="tool mon">
+<main class="wrap assessment">
+  <a class="back" href="mon-power-tools.html">← Mon Power tools</a>
+  <header>
+    <h1>Re-sagging &amp; Re-tensioning Assessment</h1>
+    <p class="subtitle">Compare measured and engineering-approved proposed clearances.</p>
+  </header>
+  <div class="mode-tabs" role="tablist" aria-label="Attachment type">
+    <button type="button" id="communications-tab" role="tab" aria-selected="true" aria-controls="communications-panel">Communications</button>
+    <button type="button" id="power-tab" role="tab" aria-selected="false" aria-controls="power-panel" tabindex="-1">Power</button>
+  </div>
+  <section class="card mode-panel" id="communications-panel" role="tabpanel" aria-labelledby="communications-tab" data-mode="communications">
+    <h2>Communication re-tensioning</h2>
+    <div class="assessment-grid">
+      <form class="assessment-form">
+        <label for="comm-type">Attachment type</label>
+        <select id="comm-type" name="type">
+          <option value="">Select type</option>
+          <option value="telco">Telco</option>
+          <option value="catv">CATV</option>
+          <option value="other">Other communication cable</option>
+        </select>
+        <div class="measurement" data-measure="existing"></div>
+        <div class="measurement" data-measure="proposed"></div>
+        <div class="measurement" data-measure="minimum"></div>
+        <button type="reset">Clear</button>
+      </form>
+      <div class="assessment-results" aria-live="polite">
+        <p class="warning" hidden></p>
+        <div class="stat"><div class="k">Existing margin</div><div class="v" data-result="existingMargin">—</div></div>
+        <div class="stat"><div class="k">Proposed margin</div><div class="v" data-result="proposedMargin">—</div></div>
+        <div class="stat"><div class="k">Clearance change</div><div class="v" data-result="change">—</div></div>
+        <p class="result-summary">Enter all three measurements.</p>
+      </div>
+    </div>
+  </section>
+  <section class="card mode-panel" id="power-panel" role="tabpanel" aria-labelledby="power-tab" data-mode="power" hidden>
+    <h2>Power conductor re-sagging</h2>
+    <div class="assessment-grid">
+      <form class="assessment-form">
+        <label for="power-type">Conductor type</label>
+        <select id="power-type" name="type">
+          <option value="">Select type</option>
+          <option value="primary">Primary</option>
+          <option value="open-secondary">Open-wire secondary</option>
+          <option value="multiplex">Multiplex secondary</option>
+          <option value="other">Other / unknown</option>
+        </select>
+        <div class="measurement" data-measure="existing"></div>
+        <div class="measurement" data-measure="proposed"></div>
+        <div class="measurement" data-measure="minimum"></div>
+        <button type="reset">Clear</button>
+      </form>
+      <div class="assessment-results" aria-live="polite">
+        <p class="warning" hidden></p>
+        <div class="stat"><div class="k">Existing margin</div><div class="v" data-result="existingMargin">—</div></div>
+        <div class="stat"><div class="k">Proposed margin</div><div class="v" data-result="proposedMargin">—</div></div>
+        <div class="stat"><div class="k">Clearance change</div><div class="v" data-result="change">—</div></div>
+        <p class="result-summary">Enter all three measurements.</p>
+      </div>
+    </div>
+  </section>
+  <noscript>Enable JavaScript to use the assessment.</noscript>
+</main>
+<script src="mon-power-retension-core.js"></script>
+<script src="mon-power-retension-app.js"></script>
+</body>
+</html>
