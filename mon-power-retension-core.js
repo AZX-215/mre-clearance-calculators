@@ -20,7 +20,12 @@
     if (![existing, proposed, minimum].every(n => Number.isSafeInteger(n) && n >= 0)) return null;
     return { existingMargin: existing - minimum, proposedMargin: proposed - minimum, change: proposed - existing };
   }
-  const commTypes = { fiber: "Fiber optic", telco: "Copper", catv: "CATV" };
+  const commGroups = {
+    "Fiber optic": ["0.500","0.625","0.750","1.000"].map(size => ({type: "fiber-" + size, wire: "FIBER - " + size + " (7/0)"})),
+    "ADSS": ["0.25","0.375","0.50","0.625","0.75","0.875","1.00"].map(size => ({type: "adss-" + size, wire: 'ADSS - ' + size + '" (1/1)'})),
+    "Telecom (copper)": ["0.500","0.625","0.750","1.000","1.250","1.500","1.750","2.000","2.250","2.500","2.750","3.000"].map(size => ({type: "telecom-" + size, wire: "TELECOM - " + size + " (7/0)"}))
+  };
+  const commTypes = Object.fromEntries(Object.values(commGroups).flat().map(({type, wire}) => [type, wire]));
   const procedure = "West Virginia MRE Procedures Manual";
   const bare = [
     { type: "4-acsr", wire: "#4 ACSR (Swan)", id: "04-600", title: "#4 (6/1) ACSR Bare Sag Tables", bareNeutral: true },
@@ -79,9 +84,9 @@
 
   function warning(mode, type) {
     if (mode === "power" && powerTypes[type]?.excluded) return { blocked: true, text: exclusion };
-    if (mode === "communications" && (type === "telco" || type === "catv")) return {
+    if (mode === "communications" && typeof type === "string" && type.startsWith("telecom-") && Object.hasOwn(commTypes, type)) return {
       blocked: false,
-      text: "Large telco and CATV cables can sag because of their weight. Verify the cause in field photos before considering re-tensioning."
+      text: "Cable weight and suitability require engineering review."
     };
     return null;
   }
@@ -97,8 +102,8 @@
     if (mode === "power" && Object.hasOwn(powerTypes, type)) return powerTypes[type];
     if (mode === "communications" && Object.hasOwn(commTypes, type)) return {
       wire: commTypes[type],
-      source: procedure + ", Principles of Re-Tensioning Communication Cables",
-      note: "Check the procedure for the specific ground or comm-to-comm clearance case and its exceptions."
+      source: "Mon Power Model (wire classification); " + procedure,
+      note: "Classification only. Compare engineering-approved clearance measurements."
     };
     return null;
   }
@@ -107,5 +112,5 @@
     if (mode === "power" && data.type === "multiplex") return Object.hasOwn(assemblies, data.wire) ? data.wire : "";
     return reference(mode, data.type) ? data.type : "";
   }
-  return { inches, format, compare, powerGroups, warning, inputState, reference, migrateType };
+  return { inches, format, compare, powerGroups, commGroups, warning, inputState, reference, migrateType };
 });
