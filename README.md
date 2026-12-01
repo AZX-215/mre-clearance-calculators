@@ -44,7 +44,7 @@ A lightweight, browser-based toolkit for utility design and make-ready engineeri
 
 - Separate Communications and Power tabs with independent locally saved inputs.
 - Compare measured clearance and engineering-approved proposed clearance against an entered minimum, in whole feet and inches.
-- Individual wire-type selection identifies documented multiplex, primary and neutral conductor constructions and communication cable categories. Primary and open-wire secondary remain excluded; the individual neutral types support clearance assessment. An expandable reference identifies the selected construction, standard identifier, and source. No tension settings or field adjustment instructions are generated.
+- Individual wire-type selection identifies documented multiplex, primary and neutral conductor constructions and communication cable categories. Primary and open-wire secondary remain excluded; the individual neutral types support clearance assessment. Neutral components identified only in multiplex standards are marked as assembly references, not standalone bare-wire tables. An expandable reference identifies the selected construction, standard identifier, and source. No tension settings or field adjustment instructions are generated.
 
 ### Feet & Inches
 

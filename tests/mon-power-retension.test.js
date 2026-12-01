@@ -61,3 +61,12 @@ test("selected construction reference identifies the applicable standard number"
   assert.equal(core.reference("power", "primary-2-aaac").standard, "CS 04-601");
   assert.equal(core.reference("power", "1-0-triplex").standard, "CS 04-626");
 });
+test("additional multiplex neutral members are individually selectable with assembly provenance", () => {
+  const types = ["neutral-6-acsr", "neutral-4-aaac", "neutral-2-0-acsr", "neutral-4-0-acsr"];
+  for (const type of types) {
+    assert.equal(core.inputState("power", type).measurementsEnabled, true);
+    assert.match(core.reference("power", type).source, /multiplex assembly reference/);
+    assert.match(core.reference("power", type).note, /not a standalone/);
+    assert.equal(core.migrateType("power", {type}), type);
+  }
+});
