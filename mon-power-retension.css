@@ -6,10 +6,16 @@
 .mode-tabs button[aria-selected="true"]:hover { background: var(--brand); }
 .mode-panel h2 { margin: 0 0 18px; }
 .assessment-guidance { margin: -6px 0 18px; color: var(--suite-muted); }
+.model-input { margin: 0 0 18px; }
+.model-input label { margin-bottom: 5px; }
+.model-input p, .result-basis { margin: 5px 0 0; color: var(--suite-muted); font-size: 13px; overflow-wrap: anywhere; }
 .assessment-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
 .assessment-form { display: grid; gap: 10px; }
 .assessment-form label { margin: 0; }
 .assessment-form select { width: 100%; }
+.reference-choice { display: grid; gap: 5px; }
+.assessment-form .field-confirmation { display: flex; align-items: start; gap: 7px; font-size: 13px; }
+.field-confirmation input { flex: none; accent-color: var(--brand-dark); }
 .assessment-form :disabled { background: #edf1f5; color: #7b8996; border-color: var(--suite-border); cursor: not-allowed; opacity: 1; }
 .mode-panel.is-blocked .measurement, .mode-panel.is-blocked .assessment-results .stat { opacity: .55; }
 .mode-panel.is-blocked .assessment-results .stat .v { color: var(--suite-muted); }
@@ -21,8 +27,7 @@
 .assessment-results { display: grid; gap: 10px; }
 .assessment-results .stat .v { font-size: 24px; font-weight: 750; color: var(--brand-dark); }
 .result-summary { margin: 0; color: var(--suite-muted); padding: 10px; border: 1px solid var(--suite-border); border-radius: 8px; }
-.result-summary[data-state="below"] { color: #9a3412; background: #fff0ed; border-color: #e8b8aa; }
-.result-summary[data-state="meets"] { color: #245b38; background: #eff8f1; border-color: #abe1b9; }
+.result-summary[data-state="candidate"] { color: #245b38; background: #eff8f1; border-color: #abe1b9; }
 .warning { margin: 0; border: 1px solid #dfc680; border-radius: 8px; background: #fff8e8; color: #72530a; padding: 12px; font-size: 13px; }
 .wire-reference { margin-top: 20px; }
 .reference-standard { margin-left: 8px; color: var(--brand-dark); font-weight: 750; }

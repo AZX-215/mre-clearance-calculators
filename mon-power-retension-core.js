@@ -1,8 +1,7 @@
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === "object" && module.exports) module.exports = api;
-  else root.MonPowerAssessment = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./mon-power-sag-data.js"));
+  else root.MonPowerAssessment = factory(root.MonPowerSagRows);
+})(globalThis, function (sagRows) {
   "use strict";
   function inches(feet, remainder) {
     if (feet === "" && remainder === "") return null;
@@ -13,12 +12,8 @@
     return Number.isSafeInteger(total) ? total : null;
   }
   function format(value) {
-    const absolute = Math.abs(value);
-    return (value < 0 ? "−" : value > 0 ? "+" : "") + Math.floor(absolute / 12) + "′ " + absolute % 12 + "″";
-  }
-  function compare(existing, proposed, minimum) {
-    if (![existing, proposed, minimum].every(n => Number.isSafeInteger(n) && n >= 0)) return null;
-    return { existingMargin: existing - minimum, proposedMargin: proposed - minimum, change: proposed - existing };
+    const tenths = Math.round(Math.abs(value) * 10);
+    return (value < 0 && tenths > 0 ? "−" : "") + Math.floor(tenths / 120) + "′ " + tenths % 120 / 10 + "″";
   }
   const commGroups = {
     "Fiber optic": ["0.500","0.625","0.750","1.000"].map(size => ({type: "fiber-" + size, wire: "FIBER - " + size + " (7/0)"})),
@@ -102,8 +97,8 @@
     if (mode === "power" && Object.hasOwn(powerTypes, type)) return powerTypes[type];
     if (mode === "communications" && Object.hasOwn(commTypes, type)) return {
       wire: commTypes[type],
-      source: "Mon Power Model (wire classification); " + procedure,
-      note: "Classification only. Compare engineering-approved clearance measurements."
+      source: "Katapult Mon Power Model, Wire Specs",
+      note: procedure + " — Communications re-tensioning. Check ground or comm-to-comm clearance and whether cable weight is the cause."
     };
     return null;
   }
@@ -112,5 +107,84 @@
     if (mode === "power" && data.type === "multiplex") return Object.hasOwn(assemblies, data.wire) ? data.wire : "";
     return reference(mode, data.type) ? data.type : "";
   }
-  return { inches, format, compare, powerGroups, commGroups, warning, inputState, reference, migrateType };
+  function powerSag(type, span, chartId, ruling) {
+    const wire = reference("power", type);
+    if (!wire || wire.excluded) return { status: "excluded" };
+    const chart = wire.charts.length === 1 ? wire.charts[0] : wire.charts.find(sheet => sheet.id === chartId);
+    if (!chart) return { status: "choose-chart" };
+    const sections = sagRows[chart.id];
+    const matches = Object.entries(sections).filter(([section, rows]) => (!ruling || section === ruling) && Object.hasOwn(rows, span));
+    if (matches.length > 1) return { status: "choose-ruling" };
+    if (!matches.length) return { status: "off-table" };
+    const [section, rows] = matches[0];
+    const [sag, note] = rows[span];
+    const basis = "CS " + chart.id + " · " + section + " ft ruling span · 32°F final sag";
+    if (sag === null) return { status: "ambiguous-cell", basis, printed: note };
+    return { status: note ? "shaded" : "ok", basis, sag };
+  }
+
+  function readCommModel(model) {
+    const wires = model?.models?.pole_loading?.specs?.wire_specs;
+    if (!wires || typeof wires !== "object") throw new Error("Select a Katapult model export with Wire Specs.");
+    const labels = new Set(Object.values(commTypes));
+    const result = {};
+    for (const wire of Object.values(wires)) {
+      if (!wire || !labels.has(wire.wire_spec)) continue;
+      // The supplied manual heavy-load records lack the baseline conditions used here.
+      for (const mode of ["full", "slack"]) {
+        const baseline = wire.tension_tables?.[mode]?._baseline;
+        if (!baseline || !(Number.isFinite(wire.weight) && wire.weight > 0)) continue;
+        const { temperature, ice, wind, conductor_constant: constant } = baseline.properties || {};
+        if (temperature !== 60 || ice !== 0 || wind !== 0 || constant !== 0) continue;
+        const rows = Object.entries(baseline.tensions || {}).map(([length, tension]) => [Number(length), tension])
+          .sort(([a], [b]) => a - b);
+        if (!rows.length || rows.some(([length, tension], i) => !Number.isFinite(length) ||
+          length <= 0 || length === rows[i - 1]?.[0] || !Number.isFinite(tension) || tension <= 0)) continue;
+        const components = Object.values(wire.bundled_components || {}).map(part => (
+          [part?.name, part?.weight, part?.diameter]
+        )).sort();
+        const spec = { weight: wire.weight, diameter: wire.diameter, components, rows };
+        const key = wire.wire_spec;
+        result[key] ||= {};
+        result[key][mode] ||= new Map();
+        result[key][mode].set(JSON.stringify(spec), spec);
+      }
+    }
+    if (!Object.keys(result).length) throw new Error("No matching Communications wires with a 60°F baseline were found.");
+    return result;
+  }
+
+  function commSag(model, type, mode, span, attachmentDifference) {
+    const specs = model?.[commTypes[type]]?.[mode];
+    if (!specs?.size) return { status: "no-baseline" };
+    if (specs.size !== 1) return { status: "ambiguous-model" };
+    const { rows, weight, components } = specs.values().next().value;
+    const index = rows.findIndex(([length]) => length >= span);
+    if (index === -1 || (index === 0 && rows[0][0] !== span)) return { status: "off-model" };
+    const [upper, upperTension] = rows[index];
+    const exact = upper === span;
+    const [lower, lowerTension] = exact ? rows[index] : rows[index - 1];
+    const tension = exact ? upperTension : lowerTension + (upperTension - lowerTension) * (span - lower) / (upper - lower);
+    const a = tension / weight;
+    const halfSpan = span / (2 * a);
+    // Midpoint drop below the chord of a catenary with unequal support elevations.
+    const slope = attachmentDifference / 12 / (2 * a * Math.sinh(halfSpan));
+    const sag = 24 * a * Math.hypot(1, slope) * Math.sinh(halfSpan / 2) ** 2;
+    if (!Number.isFinite(sag)) return { status: "off-model" };
+    const bundle = components.map(([name]) => name).filter(Boolean).join(", ");
+    const row = exact ? upper + " ft model row" : lower + "–" + upper + " ft model rows (interpolated)";
+    return { status: "ok", sag, basis: (mode === "full" ? "Full" : "Slack") +
+      " · 60°F, no wind or ice · " + row + (bundle ? " · " + bundle : "") };
+  }
+
+  function midpoint(a, b, measured, referenceSag) {
+    if (![a, b, measured].every(n => Number.isSafeInteger(n) && n >= 0) ||
+      !Number.isSafeInteger(a + b)) return null;
+    const average = (a + b) / 2;
+    if (measured > average) return null;
+    const existingSag = average - measured;
+    if (!Number.isFinite(referenceSag)) return { average, existingSag };
+    return { average, existingSag, referenceSag, finalHeight: average - referenceSag, excess: existingSag - referenceSag };
+  }
+  return { inches, format, powerGroups, commGroups, warning, inputState, reference, migrateType, powerSag, readCommModel, commSag, midpoint };
 });

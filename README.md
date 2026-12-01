@@ -10,7 +10,7 @@ A lightweight, browser-based toolkit for utility design and make-ready engineeri
 | --- | --- | --- |
 | Delta Clearance | Conductor clearance and ruling span | [Open](https://azx-215.github.io/mre-clearance-calculators/light.html) |
 | UGI Sag & Pole Depth | Resag and pole setting depth | [Open](https://azx-215.github.io/mre-clearance-calculators/ugi-resag.html) |
-| Mon Power Engineering Tools | Proposed midspan and re-sagging/re-tensioning assessment | [Open](https://azx-215.github.io/mre-clearance-calculators/mon-power-tools.html) |
+| Mon Power Engineering Tools | Proposed midspan and re-sagging/re-tensioning calculator | [Open](https://azx-215.github.io/mre-clearance-calculators/mon-power-tools.html) |
 | Feet & Inches | Measurement conversion and arithmetic | [Open](https://azx-215.github.io/mre-clearance-calculators/feet-inches.html) |
 
 ## Calculator features
@@ -40,13 +40,12 @@ A lightweight, browser-based toolkit for utility design and make-ready engineeri
 - **Existing comm below:** add 4 inches to the entered midspan height. This method does not apply a separate ice-load deduction.
 - See the [formula review](docs/mon-power-midspan.md).
 
-### Mon Power Re-sagging & Re-tensioning Assessment
+### Mon Power Re-sagging & Re-tensioning Calculator
 
-- Separate Communications and Power tabs with independent locally saved inputs and optional span length for the assessment record.
+- Enter the horizontal span length, both attachment heights and the measured midpoint wire height on the same elevation datum. The calculator subtracts the reference sag from the average attachment height and screens for excess sag.
 - Communication wire options match the 23 distinct Mon Power Model labels (fiber optic, ADSS and telecom copper). CATV is classified under fiber optic for this project; legacy unsized selections require selecting a model wire size.
-- Compare measured clearance and engineering-approved proposed clearance against an entered minimum, in whole feet and inches.
-- Select an individual wire to open the corresponding FirstEnergy sag chart. The page shows each standard's identifier and printed title, plus the original sheet with its units, ruling-span tables, shading, and notes. Each chart links to its original PDF and works offline.
-- Primary and open-wire secondary assessment stays disabled. The neutral groups distinguish standalone bare wires from members of multiplex assemblies. The measurements are entered manually. The charts supply reference data only.
+- **Power:** uses the matching printed 32°F final-sag row. The reference panel shows the original chart and PDF. Primary and open-wire secondary assessment stays disabled. The neutral groups distinguish standalone bare wires from multiplex members.
+- **Communications:** choose the local Katapult Mon Power Model JSON and select its Full or Slack tension case. The calculator estimates sag at the 60°F, calm, ice-free baseline. The file is read locally in the tab. Confirm matching field conditions to use the estimate for an excess-sag screen.
 - See the [conductor and workflow audit](docs/mon-power-retension.md) for the full source inventory, workflow differences, and discrepancies.
 
 ### Feet & Inches

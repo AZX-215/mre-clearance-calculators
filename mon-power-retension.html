@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Mon Power Re-sagging &amp; Re-tensioning Assessment</title>
+  <title>Mon Power Re-sagging &amp; Re-tensioning Calculator</title>
   <link rel="stylesheet" href="suite.css?v=20261125-2">
-  <link rel="stylesheet" href="mon-power-retension.css?v=20261201-9">
+  <link rel="stylesheet" href="mon-power-retension.css?v=20261201-10">
 </head>
 <body class="tool mon">
 <main class="wrap assessment">
   <a class="back" href="mon-power-tools.html">← Mon Power tools</a>
   <header>
-    <h1>Re-sagging &amp; Re-tensioning Assessment</h1>
-    <p class="subtitle">Compare measured and engineering-approved proposed clearances.</p>
+    <h1>Re-sagging &amp; Re-tensioning Calculator</h1>
+    <p class="subtitle">Compare measured sag with a wire-specific reference and estimate the final midpoint height.</p>
   </header>
   <div class="mode-tabs" role="tablist" aria-label="Attachment type">
     <button type="button" id="communications-tab" role="tab" aria-selected="true" aria-controls="communications-panel">Communications</button>
@@ -21,26 +21,39 @@
   </div>
   <section class="card mode-panel" id="communications-panel" role="tabpanel" aria-labelledby="communications-tab" data-mode="communications">
     <h2>Communication re-tensioning</h2>
-    <p class="assessment-guidance">Check field photos for obvious slack causing a clearance violation. Confirm the proposed and minimum clearances for the specific ground or comm-to-comm case.</p>
+    <p class="assessment-guidance">Use the same elevation datum for both attachments and the measured wire height halfway along the span.</p>
+    <div class="model-input">
+      <label for="comm-model">Katapult Mon Power Model JSON</label>
+      <input id="comm-model" type="file" accept=".json,application/json">
+      <p id="model-status" aria-live="polite">The file stays in this browser tab.</p>
+    </div>
     <div class="assessment-grid">
       <form class="assessment-form">
         <label for="comm-type">Wire type</label>
         <select id="comm-type" name="type">
           <option value="">Select type</option>
         </select>
-        <label for="comm-span-length">Span length (ft, record only)</label>
-        <input id="comm-span-length" name="span-length" type="number" min="0.01" step="any" inputmode="decimal" placeholder="Optional">
-        <div class="measurement" data-measure="existing"></div>
-        <div class="measurement" data-measure="proposed"></div>
-        <div class="measurement" data-measure="minimum"></div>
+        <label for="comm-span-length">Horizontal span length (ft)</label>
+        <input id="comm-span-length" name="span-length" type="number" min="0" step="any" inputmode="decimal" required>
+        <label for="comm-tension-mode">Katapult tension case</label>
+        <select id="comm-tension-mode" name="tension-mode">
+          <option value="full">Full</option>
+          <option value="slack">Slack</option>
+        </select>
+        <div class="measurement" data-measure="attachment-a"></div>
+        <div class="measurement" data-measure="attachment-b"></div>
+        <div class="measurement" data-measure="midpoint"></div>
+        <label class="field-confirmation"><input type="checkbox" name="baseline-match"> Field conditions match the model baseline (60°F, calm, no ice).</label>
         <button type="reset">Clear</button>
       </form>
       <div class="assessment-results" aria-live="polite">
         <p class="warning" hidden></p>
-        <div class="stat"><div class="k">Existing margin</div><div class="v" data-result="existingMargin">—</div></div>
-        <div class="stat"><div class="k">Proposed margin</div><div class="v" data-result="proposedMargin">—</div></div>
-        <div class="stat"><div class="k">Clearance change</div><div class="v" data-result="change">—</div></div>
-        <p class="result-summary">Enter all three measurements.</p>
+        <div class="stat"><div class="k">Average attachment height</div><div class="v" data-result="average">—</div></div>
+        <div class="stat"><div class="k">Existing sag</div><div class="v" data-result="existingSag">—</div></div>
+        <div class="stat"><div class="k">Model baseline sag estimate</div><div class="v" data-result="referenceSag">—</div></div>
+        <div class="stat"><div class="k">Estimated midpoint height</div><div class="v" data-result="finalHeight">—</div></div>
+        <p class="result-basis" hidden></p>
+        <p class="result-summary">Select a wire type.</p>
       </div>
     </div>
     <details class="wire-reference" hidden>
@@ -54,26 +67,39 @@
   </section>
   <section class="card mode-panel" id="power-panel" role="tabpanel" aria-labelledby="power-tab" data-mode="power" hidden>
     <h2>Power conductor re-sagging</h2>
-    <p class="assessment-guidance">For eligible conductors, verify excess sag against the matching FirstEnergy chart’s 32°F final sag column and read the sheet’s notes.</p>
+    <p class="assessment-guidance">Use the same elevation datum for both attachments and the measured wire height halfway along the span. The reference is the chart’s 32°F final sag.</p>
     <div class="assessment-grid">
       <form class="assessment-form">
         <label for="power-type">Wire type</label>
         <select id="power-type" name="type">
           <option value="">Select wire type</option>
         </select>
-        <label for="power-span-length">Span length (ft, record only)</label>
-        <input id="power-span-length" name="span-length" type="number" min="0.01" step="any" inputmode="decimal" placeholder="Optional">
-        <div class="measurement" data-measure="existing"></div>
-        <div class="measurement" data-measure="proposed"></div>
-        <div class="measurement" data-measure="minimum"></div>
+        <div class="reference-choice" hidden>
+          <label for="power-chart-id">Installed multiplex assembly</label>
+          <select id="power-chart-id" name="chart-id"></select>
+        </div>
+        <label for="power-span-length">Horizontal span length (ft)</label>
+        <input id="power-span-length" name="span-length" type="number" min="0" step="any" inputmode="decimal" required>
+        <label for="power-ruling-span">FirstEnergy ruling-span section</label>
+        <select id="power-ruling-span" name="ruling-span">
+          <option value="">Match the actual span to a printed row</option>
+          <option value="150">150 ft</option>
+          <option value="220">220 ft</option>
+          <option value="310">310 ft</option>
+        </select>
+        <div class="measurement" data-measure="attachment-a"></div>
+        <div class="measurement" data-measure="attachment-b"></div>
+        <div class="measurement" data-measure="midpoint"></div>
         <button type="reset">Clear</button>
       </form>
       <div class="assessment-results" aria-live="polite">
         <p class="warning" hidden></p>
-        <div class="stat"><div class="k">Existing margin</div><div class="v" data-result="existingMargin">—</div></div>
-        <div class="stat"><div class="k">Proposed margin</div><div class="v" data-result="proposedMargin">—</div></div>
-        <div class="stat"><div class="k">Clearance change</div><div class="v" data-result="change">—</div></div>
-        <p class="result-summary">Enter all three measurements.</p>
+        <div class="stat"><div class="k">Average attachment height</div><div class="v" data-result="average">—</div></div>
+        <div class="stat"><div class="k">Existing sag</div><div class="v" data-result="existingSag">—</div></div>
+        <div class="stat"><div class="k">32°F final sag</div><div class="v" data-result="referenceSag">—</div></div>
+        <div class="stat"><div class="k">Estimated maximum final midpoint height</div><div class="v" data-result="finalHeight">—</div></div>
+        <p class="result-basis" hidden></p>
+        <p class="result-summary">Select a wire type.</p>
       </div>
     </div>
     <details class="wire-reference" hidden>
@@ -99,7 +125,8 @@
     </div>
   </figure>
 </template>
-<script src="mon-power-retension-core.js?v=20261201-9"></script>
-<script src="mon-power-retension-app.js?v=20261201-9"></script>
+<script src="mon-power-sag-data.js?v=20261201-10"></script>
+<script src="mon-power-retension-core.js?v=20261201-10"></script>
+<script src="mon-power-retension-app.js?v=20261201-10"></script>
 </body>
 </html>

@@ -12,12 +12,36 @@ test("whole-inch measurements validate and blank values remain missing", () => {
   assert.equal(core.inches("-1", "2"), null);
   assert.equal(core.inches("1.5", "2"), null);
 });
-test("compares provided measurements without deriving a proposed value", () => {
-  assert.deepEqual(core.compare(20, 25, 23), {existingMargin: -3, proposedMargin: 2, change: 5});
-  assert.equal(core.compare(20, null, 23), null);
-  assert.equal(core.compare(20, -1, 23), null);
+test("uses the attachment chord midpoint and retains a half-inch through the calculation", () => {
+  assert.deepEqual(core.midpoint(360, 361, 264, 87), {
+    average: 360.5, existingSag: 96.5, referenceSag: 87, finalHeight: 273.5, excess: 9.5
+  });
+  assert.deepEqual(core.midpoint(360, 360, 360), { average: 360, existingSag: 0 });
+  assert.equal(core.midpoint(360, 360, 361, 87), null);
+  assert.equal(core.midpoint(360, null, 264, 87), null);
   assert.equal(core.format(-13), "−1′ 1″");
   assert.equal(core.format(0), "0′ 0″");
+  assert.equal(core.format(273.5), "22′ 9.5″");
+  assert.equal(core.format(23.99), "2′ 0″");
+});
+test("power uses exact 32°F rows, identifies the source section, and flags source gaps", () => {
+  const aaac = core.powerSag("neutral-2-aaac", 300);
+  assert.equal(aaac.sag, 87);
+  assert.equal(aaac.status, "shaded");
+  assert.match(aaac.basis, /04-601.*310 ft.*32°F/);
+  assert.equal(core.powerSag("neutral-2-aaac", 150).sag, 26);
+  assert.equal(core.powerSag("neutral-2-aaac", 150).status, "ok");
+  assert.equal(core.powerSag("neutral-2-aaac", 151).status, "off-table");
+  assert.equal(core.powerSag("neutral-2-aaac", 150, "", "220").status, "off-table");
+  assert.equal(core.powerSag("4-triplex", 180).status, "choose-ruling");
+  assert.equal(core.powerSag("4-triplex", 180, "", "150").sag, 80);
+  assert.equal(core.powerSag("4-triplex", 180, "", "220").sag, 72);
+  assert.equal(core.powerSag("4-triplex", 240).status, "ambiguous-cell");
+  assert.equal(core.powerSag("6-duplex", 249).status, "ambiguous-cell");
+  assert.equal(core.powerSag("neutral-1-0-acsr-assembly", 150).status, "choose-chart");
+  assert.match(core.powerSag("neutral-1-0-acsr-assembly", 150, "04-636").basis, /04-636/);
+  assert.equal(core.powerSag("primary-2-aaac", 150).status, "excluded");
+  assert.equal(core.powerSag("open-secondary", 150).status, "excluded");
 });
 test("excluded power categories block assessment", () => {
   assert.equal(core.warning("power", "primary").blocked, true);
@@ -118,9 +142,37 @@ test("communication model classifications are individual, complete and unique", 
   for (const type of ["fiber","telco","catv"]) assert.equal(core.migrateType("communications", {type}), "");
   assert.equal(core.reference("communications", "telecom-3.000").wire, "TELECOM - 3.000 (7/0)");
 });
-test("span length is recorded as context and not used to derive field adjustments", () => {
+test("communication model uses comparable baselines, interpolates within range, and flags conflicts", () => {
+  const properties = { temperature: 60, ice: 0, wind: 0, conductor_constant: 0 };
+  const wire = {
+    wire_spec: "FIBER - 0.500 (7/0)", weight: 1, diameter: 0.5,
+    tension_tables: {
+      full: { _baseline: { properties, tensions: { 10: 5, 30: 15 } } },
+      slack: { _baseline: { properties, tensions: { 10: 3, 30: 6 } } }
+    }
+  };
+  const wrap = (...records) => ({ models: { pole_loading: { specs: { wire_specs: records } } } });
+  const model = core.readCommModel(wrap(wire, structuredClone(wire), { ...wire, tension_tables: {} }));
+  const sag = core.commSag(model, "fiber-0.500", "full", 20, 0);
+  assert.ok(Math.abs(sag.sag - 120 * (Math.cosh(1) - 1)) < 1e-9);
+  assert.match(sag.basis, /10–30 ft model rows \(interpolated\)/);
+  const unequal = core.commSag(model, "fiber-0.500", "full", 20, 240 * Math.sinh(1) ** 2);
+  assert.ok(Math.abs(unequal.sag - sag.sag * Math.cosh(1)) < 1e-9);
+  assert.ok(core.commSag(model, "fiber-0.500", "slack", 20, 0).sag > sag.sag);
+  assert.match(core.commSag(model, "fiber-0.500", "full", 10, 0).basis, /10 ft model row$/);
+  assert.equal(core.commSag(model, "fiber-0.500", "full", 31, 0).status, "off-model");
+  assert.equal(core.commSag(model, "fiber-0.500", "full", 8, 0).status, "off-model");
+  assert.equal(core.commSag(model, "adss-0.25", "full", 20, 0).status, "no-baseline");
+  const conflict = core.readCommModel(wrap(wire, { ...wire, weight: 2 }));
+  assert.equal(core.commSag(conflict, "fiber-0.500", "full", 20, 0).status, "ambiguous-model");
+  assert.throws(() => core.readCommModel({}), /Wire Specs/);
+  const heavyOnly = { ...wire, tension_tables: { full: { _baseline: { properties: { ...properties, ice: 0.5 } } } } };
+  assert.throws(() => core.readCommModel(wrap(heavyOnly)), /60°F baseline/);
+});
+test("both calculators require span length and measured midpoint instead of proposed clearance", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "mon-power-retension.html"), "utf8");
-  assert.equal((html.match(/name="span-length"/g) || []).length, 2);
+  assert.equal((html.match(/name="span-length"[^>]*required/g) || []).length, 2);
+  assert.equal((html.match(/data-measure="midpoint"/g) || []).length, 2);
+  assert.doesNotMatch(html, /data-measure="proposed"/);
   assert.doesNotMatch(html, /<option value="catv"/);
-  assert.deepEqual(core.compare(20, 25, 23), {existingMargin: -3, proposedMargin: 2, change: 5});
 });
