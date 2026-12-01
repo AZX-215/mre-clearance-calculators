@@ -66,7 +66,7 @@
       const notice = state.notice;
       const source = core.reference(mode, type.value);
       reference.hidden = !source;
-      reference.querySelectorAll("[data-reference]").forEach(element => { element.textContent = source ? source[element.dataset.reference] : ""; });
+      reference.querySelectorAll("[data-reference]").forEach(element => { element.textContent = source ? source[element.dataset.reference] || "" : ""; });
       const disabled = !state.measurementsEnabled;
       form.querySelectorAll(".measurement input").forEach(input => { input.disabled = disabled; });
       panel.classList.toggle("is-blocked", disabled);
