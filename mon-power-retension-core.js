@@ -20,11 +20,22 @@
     if (![existing, proposed, minimum].every(n => Number.isSafeInteger(n) && n >= 0)) return null;
     return { existingMargin: existing - minimum, proposedMargin: proposed - minimum, change: proposed - existing };
   }
-  function warning(mode, type) {
-    if (mode === "power" && (type === "primary" || type === "open-secondary")) return { blocked: true, text: "FE411 excludes this conductor type from re-sagging." };
+  function warning(mode, type, wire) {
+    if (mode === "power" && (type === "primary" || type === "open-secondary")) return { blocked: true, text: "FirstEnergy excludes this conductor type from re-sagging." };
     if (mode === "power" && type === "other") return { blocked: true, text: "Conductor eligibility requires engineering review." };
+    if (mode === "power" && type === "multiplex" && wire === "other") return { blocked: true, text: "Wire type requires engineering review." };
+    if (mode === "communications" && type === "other") return { blocked: true, text: "Wire type requires engineering review." };
     if (mode === "communications" && (type === "telco" || type === "catv")) return { blocked: false, text: "Cable weight and suitability require engineering review." };
     return null;
   }
-  return { inches, format, compare, warning };
+  function inputState(mode, type, wire) {
+    const notice = warning(mode, type, wire);
+    const needsWire = mode === "power" && type === "multiplex";
+    return {
+      wireEnabled: needsWire,
+      measurementsEnabled: Boolean(type) && !(notice && notice.blocked) && (!needsWire || Boolean(wire)),
+      notice
+    };
+  }
+  return { inches, format, compare, warning, inputState };
 });
