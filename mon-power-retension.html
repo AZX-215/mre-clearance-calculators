@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>Mon Power Re-sagging &amp; Re-tensioning Assessment</title>
   <link rel="stylesheet" href="suite.css?v=20261125-2">
-  <link rel="stylesheet" href="mon-power-retension.css?v=20261201-2">
+  <link rel="stylesheet" href="mon-power-retension.css?v=20261201-3">
 </head>
 <body class="tool mon">
 <main class="wrap assessment">
@@ -27,9 +27,8 @@
         <select id="comm-type" name="type">
           <option value="">Select type</option>
           <option value="fiber">Fiber optic</option>
-          <option value="telco">Telco / copper</option>
-          <option value="catv">CATV / coaxial</option>
-          <option value="other">Other / unknown</option>
+          <option value="telco">Copper</option>
+          <option value="catv">CATV</option>
         </select>
         <div class="measurement" data-measure="existing"></div>
         <div class="measurement" data-measure="proposed"></div>
@@ -44,29 +43,30 @@
         <p class="result-summary">Enter all three measurements.</p>
       </div>
     </div>
+    <details class="wire-reference" hidden>
+      <summary>Selected wire reference</summary>
+      <div class="table-wrap"><table><tbody>
+        <tr><th scope="row">Wire</th><td data-reference="wire"></td></tr>
+        <tr><th scope="row">Source</th><td data-reference="source"></td></tr>
+        <tr><th scope="row">Notes</th><td data-reference="note"></td></tr>
+      </tbody></table></div>
+    </details>
   </section>
   <section class="card mode-panel" id="power-panel" role="tabpanel" aria-labelledby="power-tab" data-mode="power" hidden>
     <h2>Power conductor re-sagging</h2>
     <div class="assessment-grid">
       <form class="assessment-form">
-        <label for="power-type">Conductor type</label>
+        <label for="power-type">Wire type</label>
         <select id="power-type" name="type">
-          <option value="">Select type</option>
-          <option value="primary">Primary</option>
-          <option value="open-secondary">Open-wire secondary</option>
-          <option value="multiplex">Multiplex secondary</option>
-          <option value="other">Other / unknown</option>
-        </select>
-        <label for="power-wire">Wire type</label>
-        <select id="power-wire" name="wire" disabled>
           <option value="">Select wire type</option>
-          <option value="6-duplex">#6 Duplex — #6 ACSR neutral</option>
-          <option value="4-triplex">#4 Triplex — #4 AAAC neutral</option>
-          <option value="1-0-triplex">1/0 Triplex — 1/0 ACSR neutral</option>
-          <option value="4-0-triplex">4/0 Triplex — 2/0 ACSR neutral</option>
-          <option value="1-0-quadruplex">1/0 Quadruplex — 1/0 ACSR neutral</option>
-          <option value="4-0-quadruplex">4/0 Quadruplex — 4/0 ACSR neutral</option>
-          <option value="other">Other / unknown</option>
+          <option value="6-duplex">#6 Duplex</option>
+          <option value="4-triplex">#4 Triplex</option>
+          <option value="1-0-triplex">1/0 Triplex</option>
+          <option value="4-0-triplex">4/0 Triplex</option>
+          <option value="1-0-quadruplex">1/0 Quadruplex</option>
+          <option value="4-0-quadruplex">4/0 Quadruplex</option>
+          <option value="primary">Primary (excluded)</option>
+          <option value="open-secondary">Open-wire secondary (excluded)</option>
         </select>
         <div class="measurement" data-measure="existing"></div>
         <div class="measurement" data-measure="proposed"></div>
@@ -81,10 +81,18 @@
         <p class="result-summary">Enter all three measurements.</p>
       </div>
     </div>
+    <details class="wire-reference" hidden>
+      <summary>Selected wire reference</summary>
+      <div class="table-wrap"><table><tbody>
+        <tr><th scope="row">Wire</th><td data-reference="wire"></td></tr>
+        <tr><th scope="row">Source</th><td data-reference="source"></td></tr>
+        <tr><th scope="row">Notes</th><td data-reference="note"></td></tr>
+      </tbody></table></div>
+    </details>
   </section>
   <noscript>Enable JavaScript to use the assessment.</noscript>
 </main>
-<script src="mon-power-retension-core.js?v=20261201-2"></script>
-<script src="mon-power-retension-app.js?v=20261201-2"></script>
+<script src="mon-power-retension-core.js?v=20261201-3"></script>
+<script src="mon-power-retension-app.js?v=20261201-3"></script>
 </body>
 </html>
