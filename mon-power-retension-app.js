@@ -29,6 +29,7 @@
     const mode = panel.dataset.mode;
     const form = panel.querySelector("form");
     const type = form.elements.type;
+    const wire = form.elements.wire;
     const summary = panel.querySelector(".result-summary");
     const warning = panel.querySelector(".warning");
     panel.querySelectorAll(".measurement").forEach(group => {
@@ -60,22 +61,28 @@
       if (form.elements[name] && typeof value === "string") form.elements[name].value = value;
     });
     function render() {
-      const notice = core.warning(mode, type.value);
+      const state = core.inputState(mode, type.value, wire ? wire.value : "");
+      const notice = state.notice;
+      if (wire) wire.disabled = !state.wireEnabled;
+      const disabled = !state.measurementsEnabled;
+      form.querySelectorAll(".measurement input").forEach(input => { input.disabled = disabled; });
+      panel.classList.toggle("is-blocked", disabled);
       warning.hidden = !notice;
       warning.textContent = notice ? notice.text : "";
       const values = Object.keys(labels).map(name => core.inches(form.elements[name + "-feet"].value, form.elements[name + "-inches"].value));
-      const results = type.value && form.checkValidity() && !(notice && notice.blocked) ? core.compare(...values) : null;
+      const results = state.measurementsEnabled && form.checkValidity() ? core.compare(...values) : null;
       panel.querySelectorAll("[data-result]").forEach(el => { el.textContent = results ? core.format(results[el.dataset.result]) : "—"; });
       summary.dataset.state = "";
-      if (!type.value) summary.textContent = "Select an attachment type.";
+      if (!type.value) summary.textContent = "Select a wire or conductor type.";
       else if (notice && notice.blocked) summary.textContent = "Assessment unavailable for this type.";
+      else if (state.wireEnabled && !wire.value) summary.textContent = "Select a wire type.";
       else if (!results) summary.textContent = "Enter all three measurements in whole feet and inches.";
       else {
         const meets = results.proposedMargin >= 0;
         summary.dataset.state = meets ? "meets" : "below";
         summary.textContent = meets ? "Proposed clearance meets the entered minimum." : "Proposed clearance is below the entered minimum.";
       }
-      saved[mode] = Object.fromEntries(new FormData(form));
+      saved[mode] = Object.fromEntries(Array.from(form.elements).filter(element => element.name).map(element => [element.name, element.value]));
       persist();
     }
     form.addEventListener("input", render);
