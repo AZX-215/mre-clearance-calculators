@@ -50,8 +50,14 @@ test("individual primary types are excluded while matching neutral types support
     const neutral = type.replace(/^primary-/, "neutral-");
     assert.equal(core.inputState("power", neutral).measurementsEnabled, true);
     assert.match(core.reference("power", neutral).wire, /Neutral/);
+    assert.equal(core.reference("power", neutral).standard, core.reference("power", type).standard);
     assert.equal(core.migrateType("power", {type:neutral}), neutral);
   }
   assert.equal(core.inputState("power", "neutral").measurementsEnabled, false);
   assert.equal(core.migrateType("power", {type:"neutral"}), "");
+});
+test("selected construction reference identifies the applicable standard number", () => {
+  assert.equal(core.reference("power", "neutral-2-aaac").standard, "CS 04-601");
+  assert.equal(core.reference("power", "primary-2-aaac").standard, "CS 04-601");
+  assert.equal(core.reference("power", "1-0-triplex").standard, "CS 04-626");
 });
