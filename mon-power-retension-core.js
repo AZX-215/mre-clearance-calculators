@@ -38,7 +38,16 @@
     "primary-636-aac": "636 kcmil AAC (Orchid)",
     "primary-795-aac": "795 kcmil AAC (Arbutus)"
   };
-  const neutralTypes = Object.fromEntries(Object.entries(primaryTypes).map(([key, name]) => [key.replace(/^primary-/, "neutral-"), name]));
+  const assemblyNeutralTypes = {
+    "neutral-6-acsr": { name: "#6 ACSR", standard: "04-622" },
+    "neutral-4-aaac": { name: "#4 AAAC", standard: "04-624" },
+    "neutral-2-0-acsr": { name: "2/0 ACSR", standard: "04-628" },
+    "neutral-4-0-acsr": { name: "4/0 ACSR", standard: "04-638" }
+  };
+  const neutralTypes = {
+    ...Object.fromEntries(Object.entries(primaryTypes).map(([key, name]) => [key.replace(/^primary-/, "neutral-"), name])),
+    ...Object.fromEntries(Object.entries(assemblyNeutralTypes).map(([key, value]) => [key, value.name]))
+  };
   const standards = {
     "6-duplex": "04-622", "4-triplex": "04-624", "1-0-triplex": "04-626",
     "4-0-triplex": "04-628", "1-0-quadruplex": "04-636", "4-0-quadruplex": "04-638",
@@ -47,7 +56,7 @@
     "primary-636-aac": "04-606", "primary-795-aac": "04-609"
   };
   function standardFor(type) {
-    const id = standards[type.replace(/^neutral-/, "primary-")];
+    const id = standards[type.replace(/^neutral-/, "primary-")] || assemblyNeutralTypes[type]?.standard;
     return id ? "CS " + id : "";
   }
   function warning(mode, type) {
@@ -84,8 +93,8 @@
     if (mode === "power" && Object.hasOwn(neutralTypes, type)) return {
       wire: neutralTypes[type] + " — Neutral",
       standard: standardFor(type),
-      source: "FirstEnergy Construction Standards, bare conductor references; West Virginia MRE Procedure Document",
-      note: "Confirm neutral suitability for any field adjustment separately."
+      source: Object.hasOwn(assemblyNeutralTypes, type) ? "FirstEnergy Construction Standards, multiplex assembly reference" : "FirstEnergy Construction Standards, bare conductor references; West Virginia MRE Procedure Document",
+      note: Object.hasOwn(assemblyNeutralTypes, type) ? "This reference identifies a neutral member of a multiplex assembly, not a standalone bare-neutral sag table." : "Confirm neutral suitability for any field adjustment separately."
     };
     if (mode === "communications" && Object.hasOwn(commTypes, type)) return {
       wire: commTypes[type],
