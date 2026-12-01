@@ -29,7 +29,7 @@
     const mode = panel.dataset.mode;
     const form = panel.querySelector("form");
     const type = form.elements.type;
-    const wire = form.elements.wire;
+    const reference = panel.querySelector(".wire-reference");
     const summary = panel.querySelector(".result-summary");
     const warning = panel.querySelector(".warning");
     panel.querySelectorAll(".measurement").forEach(group => {
@@ -60,10 +60,13 @@
     Object.entries(saved[mode] || {}).forEach(([name, value]) => {
       if (form.elements[name] && typeof value === "string") form.elements[name].value = value;
     });
+    type.value = core.migrateType(mode, saved[mode]);
     function render() {
-      const state = core.inputState(mode, type.value, wire ? wire.value : "");
+      const state = core.inputState(mode, type.value);
       const notice = state.notice;
-      if (wire) wire.disabled = !state.wireEnabled;
+      const source = core.reference(mode, type.value);
+      reference.hidden = !source;
+      reference.querySelectorAll("[data-reference]").forEach(element => { element.textContent = source ? source[element.dataset.reference] : ""; });
       const disabled = !state.measurementsEnabled;
       form.querySelectorAll(".measurement input").forEach(input => { input.disabled = disabled; });
       panel.classList.toggle("is-blocked", disabled);
@@ -75,7 +78,6 @@
       summary.dataset.state = "";
       if (!type.value) summary.textContent = "Select a wire or conductor type.";
       else if (notice && notice.blocked) summary.textContent = "Assessment unavailable for this type.";
-      else if (state.wireEnabled && !wire.value) summary.textContent = "Select a wire type.";
       else if (!results) summary.textContent = "Enter all three measurements in whole feet and inches.";
       else {
         const meets = results.proposedMargin >= 0;

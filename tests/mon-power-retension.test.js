@@ -20,19 +20,26 @@ test("compares provided measurements without deriving a proposed value", () => {
 test("excluded power categories block assessment", () => {
   assert.equal(core.warning("power", "primary").blocked, true);
   assert.equal(core.warning("power", "open-secondary").blocked, true);
-  assert.equal(core.warning("power", "other").blocked, true);
   assert.equal(core.warning("communications", "catv").blocked, false);
   assert.equal(core.warning("power", "multiplex"), null);
 });
 test("wire selection and unsupported types disable all measurements", () => {
-  const excluded = core.inputState("power", "primary", "1-0-triplex");
+  const excluded = core.inputState("power", "primary");
   assert.equal(excluded.measurementsEnabled, false);
-  assert.equal(excluded.wireEnabled, false);
   assert.equal(excluded.notice.text, "FirstEnergy excludes this conductor type from re-sagging.");
-  assert.equal(core.inputState("power", "open-secondary", "").measurementsEnabled, false);
-  assert.equal(core.inputState("power", "multiplex", "").measurementsEnabled, false);
-  assert.equal(core.inputState("power", "multiplex", "other").measurementsEnabled, false);
-  assert.equal(core.inputState("power", "multiplex", "1-0-triplex").measurementsEnabled, true);
-  assert.equal(core.inputState("communications", "other", "").measurementsEnabled, false);
-  assert.equal(core.inputState("communications", "fiber", "").measurementsEnabled, true);
+  assert.equal(core.inputState("power", "open-secondary").measurementsEnabled, false);
+  assert.equal(core.inputState("power", "multiplex").measurementsEnabled, false);
+  assert.equal(core.inputState("power", "other").measurementsEnabled, false);
+  assert.equal(core.inputState("power", "1-0-triplex").measurementsEnabled, true);
+  assert.equal(core.inputState("communications", "other").measurementsEnabled, false);
+  assert.equal(core.inputState("communications", "fiber").measurementsEnabled, true);
+});
+test("individual wire selection migrates existing saved values and supplies a reference", () => {
+  assert.equal(core.migrateType("power", {type:"multiplex",wire:"1-0-triplex"}), "1-0-triplex");
+  assert.equal(core.migrateType("power", {type:"other"}), "");
+  assert.equal(core.migrateType("communications", {type:"other"}), "");
+  assert.equal(core.migrateType("power", {type:"primary"}), "primary");
+  assert.match(core.reference("power", "1-0-triplex").wire, /1\/0 Triplex/);
+  assert.equal(core.reference("communications", "catv").wire, "CATV");
+  assert.equal(core.reference("power", "other"), null);
 });
