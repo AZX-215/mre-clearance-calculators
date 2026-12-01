@@ -38,15 +38,15 @@
     "primary-636-aac": "636 kcmil AAC (Orchid)",
     "primary-795-aac": "795 kcmil AAC (Arbutus)"
   };
+  const neutralTypes = Object.fromEntries(Object.entries(primaryTypes).map(([key, name]) => [key.replace(/^primary-/, "neutral-"), name]));
   function warning(mode, type) {
     if (mode === "power" && (type === "primary" || type === "open-secondary" || Object.hasOwn(primaryTypes, type))) return { blocked: true, text: "FirstEnergy excludes this conductor type from re-sagging." };
-    if (mode === "power" && type === "neutral") return { blocked: true, text: "Neutral re-sagging eligibility requires engineering review." };
     if (mode === "communications" && (type === "telco" || type === "catv")) return { blocked: false, text: "Cable weight and suitability require engineering review." };
     return null;
   }
   function inputState(mode, type) {
     const notice = warning(mode, type);
-    const known = mode === "power" ? Object.hasOwn(powerTypes, type) : mode === "communications" && Object.hasOwn(commTypes, type);
+    const known = mode === "power" ? Object.hasOwn(powerTypes, type) || Object.hasOwn(neutralTypes, type) : mode === "communications" && Object.hasOwn(commTypes, type);
     return {
       measurementsEnabled: known && !(notice && notice.blocked),
       notice
@@ -68,10 +68,10 @@
       source: "FirstEnergy Construction Standards, Primary Sag Tables",
       note: "Excluded from re-sagging."
     };
-    if (mode === "power" && type === "neutral") return {
-      wire: "Neutral",
-      source: "West Virginia MRE Procedure Document",
-      note: "Eligibility requires engineering review."
+    if (mode === "power" && Object.hasOwn(neutralTypes, type)) return {
+      wire: neutralTypes[type] + " — Neutral",
+      source: "FirstEnergy Construction Standards, bare conductor references; West Virginia MRE Procedure Document",
+      note: "Confirm neutral suitability for any field adjustment separately."
     };
     if (mode === "communications" && Object.hasOwn(commTypes, type)) return {
       wire: commTypes[type],
