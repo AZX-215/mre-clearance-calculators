@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>Mon Power Re-sagging &amp; Re-tensioning Assessment</title>
   <link rel="stylesheet" href="suite.css?v=20261125-2">
-  <link rel="stylesheet" href="mon-power-retension.css?v=20261201-3">
+  <link rel="stylesheet" href="mon-power-retension.css?v=20261201-4">
 </head>
 <body class="tool mon">
 <main class="wrap assessment">
@@ -59,14 +59,28 @@
         <label for="power-type">Wire type</label>
         <select id="power-type" name="type">
           <option value="">Select wire type</option>
-          <option value="6-duplex">#6 Duplex</option>
-          <option value="4-triplex">#4 Triplex</option>
-          <option value="1-0-triplex">1/0 Triplex</option>
-          <option value="4-0-triplex">4/0 Triplex</option>
-          <option value="1-0-quadruplex">1/0 Quadruplex</option>
-          <option value="4-0-quadruplex">4/0 Quadruplex</option>
-          <option value="primary">Primary (excluded)</option>
-          <option value="open-secondary">Open-wire secondary (excluded)</option>
+          <optgroup label="Multiplex secondary">
+            <option value="6-duplex">#6 Duplex</option>
+            <option value="4-triplex">#4 Triplex</option>
+            <option value="1-0-triplex">1/0 Triplex</option>
+            <option value="4-0-triplex">4/0 Triplex</option>
+            <option value="1-0-quadruplex">1/0 Quadruplex</option>
+            <option value="4-0-quadruplex">4/0 Quadruplex</option>
+          </optgroup>
+          <optgroup label="Primary (excluded)">
+            <option value="primary">Primary</option>
+            <option value="primary-4-acsr">#4 ACSR</option>
+            <option value="primary-2-aaac">#2 AAAC</option>
+            <option value="primary-1-0-acsr">1/0 ACSR</option>
+            <option value="primary-336-4-aac">336.4 kcmil AAC</option>
+            <option value="primary-477-acsr">477 kcmil ACSR</option>
+            <option value="primary-636-aac">636 kcmil AAC</option>
+            <option value="primary-795-aac">795 kcmil AAC</option>
+          </optgroup>
+          <optgroup label="Other conductor categories">
+            <option value="neutral">Neutral (review required)</option>
+            <option value="open-secondary">Open-wire secondary (excluded)</option>
+          </optgroup>
         </select>
         <div class="measurement" data-measure="existing"></div>
         <div class="measurement" data-measure="proposed"></div>
@@ -92,7 +106,7 @@
   </section>
   <noscript>Enable JavaScript to use the assessment.</noscript>
 </main>
-<script src="mon-power-retension-core.js?v=20261201-3"></script>
-<script src="mon-power-retension-app.js?v=20261201-3"></script>
+<script src="mon-power-retension-core.js?v=20261201-4"></script>
+<script src="mon-power-retension-app.js?v=20261201-4"></script>
 </body>
 </html>

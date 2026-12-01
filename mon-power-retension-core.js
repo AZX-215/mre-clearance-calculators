@@ -29,8 +29,18 @@
     "4-0-quadruplex": "4/0 Quadruplex — 4/0 ACSR neutral"
   };
   const commTypes = { fiber: "Fiber optic", telco: "Copper", catv: "CATV" };
+  const primaryTypes = {
+    "primary-4-acsr": "#4 ACSR (Swan)",
+    "primary-2-aaac": "#2 AAAC (Ames)",
+    "primary-1-0-acsr": "1/0 ACSR (Raven)",
+    "primary-336-4-aac": "336.4 kcmil AAC (Tulip)",
+    "primary-477-acsr": "477 kcmil ACSR (Pelican)",
+    "primary-636-aac": "636 kcmil AAC (Orchid)",
+    "primary-795-aac": "795 kcmil AAC (Arbutus)"
+  };
   function warning(mode, type) {
-    if (mode === "power" && (type === "primary" || type === "open-secondary")) return { blocked: true, text: "FirstEnergy excludes this conductor type from re-sagging." };
+    if (mode === "power" && (type === "primary" || type === "open-secondary" || Object.hasOwn(primaryTypes, type))) return { blocked: true, text: "FirstEnergy excludes this conductor type from re-sagging." };
+    if (mode === "power" && type === "neutral") return { blocked: true, text: "Neutral re-sagging eligibility requires engineering review." };
     if (mode === "communications" && (type === "telco" || type === "catv")) return { blocked: false, text: "Cable weight and suitability require engineering review." };
     return null;
   }
@@ -52,6 +62,16 @@
       wire: type === "primary" ? "Primary" : "Open-wire secondary",
       source: "FE411 workflow",
       note: "Excluded from re-sagging."
+    };
+    if (mode === "power" && Object.hasOwn(primaryTypes, type)) return {
+      wire: primaryTypes[type],
+      source: "FirstEnergy Construction Standards, Primary Sag Tables",
+      note: "Excluded from re-sagging."
+    };
+    if (mode === "power" && type === "neutral") return {
+      wire: "Neutral",
+      source: "West Virginia MRE Procedure Document",
+      note: "Eligibility requires engineering review."
     };
     if (mode === "communications" && Object.hasOwn(commTypes, type)) return {
       wire: commTypes[type],
