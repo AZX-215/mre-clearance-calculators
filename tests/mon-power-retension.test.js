@@ -24,3 +24,15 @@ test("excluded power categories block assessment", () => {
   assert.equal(core.warning("communications", "catv").blocked, false);
   assert.equal(core.warning("power", "multiplex"), null);
 });
+test("wire selection and unsupported types disable all measurements", () => {
+  const excluded = core.inputState("power", "primary", "1-0-triplex");
+  assert.equal(excluded.measurementsEnabled, false);
+  assert.equal(excluded.wireEnabled, false);
+  assert.equal(excluded.notice.text, "FirstEnergy excludes this conductor type from re-sagging.");
+  assert.equal(core.inputState("power", "open-secondary", "").measurementsEnabled, false);
+  assert.equal(core.inputState("power", "multiplex", "").measurementsEnabled, false);
+  assert.equal(core.inputState("power", "multiplex", "other").measurementsEnabled, false);
+  assert.equal(core.inputState("power", "multiplex", "1-0-triplex").measurementsEnabled, true);
+  assert.equal(core.inputState("communications", "other", "").measurementsEnabled, false);
+  assert.equal(core.inputState("communications", "fiber", "").measurementsEnabled, true);
+});
