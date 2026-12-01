@@ -1,6 +1,6 @@
 # MRE Clearance Calculators
 
-A lightweight, browser-based toolkit for utility design and make-ready engineering. Four calculators share one consistent light interface, with subtle accents inspired by the utility brands.
+A lightweight, browser-based toolkit for utility design and make-ready engineering. The calculators share one consistent light interface, with subtle accents inspired by the utility brands.
 
 **[Open the calculator suite →](https://azx-215.github.io/mre-clearance-calculators/)**
 
@@ -10,7 +10,7 @@ A lightweight, browser-based toolkit for utility design and make-ready engineeri
 | --- | --- | --- |
 | Delta Clearance | Conductor clearance and ruling span | [Open](https://azx-215.github.io/mre-clearance-calculators/light.html) |
 | UGI Sag & Pole Depth | Resag and pole setting depth | [Open](https://azx-215.github.io/mre-clearance-calculators/ugi-resag.html) |
-| Mon Power Proposed Midspan | Proposed communication midspan heights | [Open](https://azx-215.github.io/mre-clearance-calculators/mon-power-midspan.html) |
+| Mon Power Engineering Tools | Proposed midspan and re-sagging/re-tensioning assessment | [Open](https://azx-215.github.io/mre-clearance-calculators/mon-power-tools.html) |
 | Feet & Inches | Measurement conversion and arithmetic | [Open](https://azx-215.github.io/mre-clearance-calculators/feet-inches.html) |
 
 ## Calculator features
@@ -39,6 +39,12 @@ A lightweight, browser-based toolkit for utility design and make-ready engineeri
 - **No existing comms:** using the 7/23/2026 template, round the average proposed attachment height to the nearest inch, subtract 0.5% of span length below 300 ft or 1% at or above 300 ft, then round to the nearest inch. Fractional span lengths round up before selecting the rate. Neutral sag and elevation are not included.
 - **Existing comm below:** add 4 inches to the entered midspan height. This method does not apply a separate ice-load deduction.
 - See the [formula review](docs/mon-power-midspan.md).
+
+### Mon Power Re-sagging & Re-tensioning Assessment
+
+- Separate Communications and Power tabs with independent locally saved inputs.
+- Compare measured clearance and engineering-approved proposed clearance against an entered minimum, in whole feet and inches.
+- Flags documented excluded power categories and communication types requiring review. No tension settings or field adjustment instructions are generated.
 
 ### Feet & Inches
 
