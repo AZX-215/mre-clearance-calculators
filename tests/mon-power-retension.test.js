@@ -43,3 +43,12 @@ test("individual wire selection migrates existing saved values and supplies a re
   assert.equal(core.reference("communications", "catv").wire, "CATV");
   assert.equal(core.reference("power", "other"), null);
 });
+test("individual primary types and neutral remain visible but cannot accept measurements", () => {
+  for (const type of ["primary-4-acsr","primary-2-aaac","primary-1-0-acsr","primary-336-4-aac","primary-477-acsr","primary-636-aac","primary-795-aac"]) {
+    assert.equal(core.inputState("power", type).measurementsEnabled, false);
+    assert.match(core.reference("power", type).source, /Primary Sag Tables/);
+  }
+  assert.equal(core.inputState("power", "neutral").measurementsEnabled, false);
+  assert.match(core.warning("power", "neutral").text, /engineering review/);
+  assert.equal(core.migrateType("power", {type:"neutral"}), "neutral");
+});
