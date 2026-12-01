@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>Mon Power Re-sagging &amp; Re-tensioning Assessment</title>
   <link rel="stylesheet" href="suite.css?v=20261125-2">
-  <link rel="stylesheet" href="mon-power-retension.css?v=20261201-8">
+  <link rel="stylesheet" href="mon-power-retension.css?v=20261201-9">
 </head>
 <body class="tool mon">
 <main class="wrap assessment">
@@ -27,10 +27,9 @@
         <label for="comm-type">Wire type</label>
         <select id="comm-type" name="type">
           <option value="">Select type</option>
-          <option value="fiber">Fiber optic</option>
-          <option value="telco">Copper</option>
-          <option value="catv">CATV</option>
         </select>
+        <label for="comm-span-length">Span length (ft, record only)</label>
+        <input id="comm-span-length" name="span-length" type="number" min="0.01" step="any" inputmode="decimal" placeholder="Optional">
         <div class="measurement" data-measure="existing"></div>
         <div class="measurement" data-measure="proposed"></div>
         <div class="measurement" data-measure="minimum"></div>
@@ -62,6 +61,8 @@
         <select id="power-type" name="type">
           <option value="">Select wire type</option>
         </select>
+        <label for="power-span-length">Span length (ft, record only)</label>
+        <input id="power-span-length" name="span-length" type="number" min="0.01" step="any" inputmode="decimal" placeholder="Optional">
         <div class="measurement" data-measure="existing"></div>
         <div class="measurement" data-measure="proposed"></div>
         <div class="measurement" data-measure="minimum"></div>
@@ -98,7 +99,7 @@
     </div>
   </figure>
 </template>
-<script src="mon-power-retension-core.js?v=20261201-8"></script>
-<script src="mon-power-retension-app.js?v=20261201-8"></script>
+<script src="mon-power-retension-core.js?v=20261201-9"></script>
+<script src="mon-power-retension-app.js?v=20261201-9"></script>
 </body>
 </html>
