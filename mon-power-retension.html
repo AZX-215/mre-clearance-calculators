@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>Mon Power Re-sagging &amp; Re-tensioning Assessment</title>
   <link rel="stylesheet" href="suite.css?v=20261125-2">
-  <link rel="stylesheet" href="mon-power-retension.css?v=20261201-7">
+  <link rel="stylesheet" href="mon-power-retension.css?v=20261201-8">
 </head>
 <body class="tool mon">
 <main class="wrap assessment">
@@ -21,6 +21,7 @@
   </div>
   <section class="card mode-panel" id="communications-panel" role="tabpanel" aria-labelledby="communications-tab" data-mode="communications">
     <h2>Communication re-tensioning</h2>
+    <p class="assessment-guidance">Check field photos for obvious slack causing a clearance violation. Confirm the proposed and minimum clearances for the specific ground or comm-to-comm case.</p>
     <div class="assessment-grid">
       <form class="assessment-form">
         <label for="comm-type">Wire type</label>
@@ -44,7 +45,7 @@
       </div>
     </div>
     <details class="wire-reference" hidden>
-      <summary>Selected wire reference <span class="reference-standard" data-reference="standard"></span></summary>
+      <summary>Selected wire reference</summary>
       <div class="table-wrap"><table><tbody>
         <tr><th scope="row">Wire</th><td data-reference="wire"></td></tr>
         <tr><th scope="row">Source</th><td data-reference="source"></td></tr>
@@ -54,45 +55,12 @@
   </section>
   <section class="card mode-panel" id="power-panel" role="tabpanel" aria-labelledby="power-tab" data-mode="power" hidden>
     <h2>Power conductor re-sagging</h2>
+    <p class="assessment-guidance">For eligible conductors, verify excess sag against the matching FirstEnergy chart’s 32°F final sag column and read the sheet’s notes.</p>
     <div class="assessment-grid">
       <form class="assessment-form">
         <label for="power-type">Wire type</label>
         <select id="power-type" name="type">
           <option value="">Select wire type</option>
-          <optgroup label="Multiplex secondary">
-            <option value="6-duplex">#6 Duplex</option>
-            <option value="4-triplex">#4 Triplex</option>
-            <option value="1-0-triplex">1/0 Triplex</option>
-            <option value="4-0-triplex">4/0 Triplex</option>
-            <option value="1-0-quadruplex">1/0 Quadruplex</option>
-            <option value="4-0-quadruplex">4/0 Quadruplex</option>
-          </optgroup>
-          <optgroup label="Primary (excluded)">
-            <option value="primary">Primary</option>
-            <option value="primary-4-acsr">#4 ACSR</option>
-            <option value="primary-2-aaac">#2 AAAC</option>
-            <option value="primary-1-0-acsr">1/0 ACSR</option>
-            <option value="primary-336-4-aac">336.4 kcmil AAC</option>
-            <option value="primary-477-acsr">477 kcmil ACSR</option>
-            <option value="primary-636-aac">636 kcmil AAC</option>
-            <option value="primary-795-aac">795 kcmil AAC</option>
-          </optgroup>
-          <optgroup label="Neutral">
-            <option value="neutral-6-acsr">#6 ACSR</option>
-            <option value="neutral-4-acsr">#4 ACSR</option>
-            <option value="neutral-4-aaac">#4 AAAC</option>
-            <option value="neutral-2-aaac">#2 AAAC</option>
-            <option value="neutral-1-0-acsr">1/0 ACSR</option>
-            <option value="neutral-2-0-acsr">2/0 ACSR</option>
-            <option value="neutral-4-0-acsr">4/0 ACSR</option>
-            <option value="neutral-336-4-aac">336.4 kcmil AAC</option>
-            <option value="neutral-477-acsr">477 kcmil ACSR</option>
-            <option value="neutral-636-aac">636 kcmil AAC</option>
-            <option value="neutral-795-aac">795 kcmil AAC</option>
-          </optgroup>
-          <optgroup label="Other conductor categories">
-            <option value="open-secondary">Open-wire secondary (excluded)</option>
-          </optgroup>
         </select>
         <div class="measurement" data-measure="existing"></div>
         <div class="measurement" data-measure="proposed"></div>
@@ -114,11 +82,23 @@
         <tr><th scope="row">Source</th><td data-reference="source"></td></tr>
         <tr><th scope="row">Notes</th><td data-reference="note"></td></tr>
       </tbody></table></div>
+      <div class="chart-list"></div>
     </details>
   </section>
   <noscript>Enable JavaScript to use the assessment.</noscript>
 </main>
-<script src="mon-power-retension-core.js?v=20261201-7"></script>
-<script src="mon-power-retension-app.js?v=20261201-7"></script>
+<template id="chart-template">
+  <figure class="sag-chart">
+    <figcaption>
+      <h3></h3>
+      <a>Open original PDF</a>
+    </figcaption>
+    <div class="sag-chart-image" tabindex="0" role="group" aria-label="Sag table image with horizontal scrolling on narrow screens">
+      <img width="1530" height="1980" loading="lazy" decoding="async">
+    </div>
+  </figure>
+</template>
+<script src="mon-power-retension-core.js?v=20261201-8"></script>
+<script src="mon-power-retension-app.js?v=20261201-8"></script>
 </body>
 </html>

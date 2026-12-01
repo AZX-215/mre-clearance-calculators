@@ -20,93 +20,92 @@
     if (![existing, proposed, minimum].every(n => Number.isSafeInteger(n) && n >= 0)) return null;
     return { existingMargin: existing - minimum, proposedMargin: proposed - minimum, change: proposed - existing };
   }
-  const powerTypes = {
-    "6-duplex": "#6 Duplex — #6 ACSR neutral",
-    "4-triplex": "#4 Triplex — #4 AAAC neutral",
-    "1-0-triplex": "1/0 Triplex — 1/0 ACSR neutral",
-    "4-0-triplex": "4/0 Triplex — 2/0 ACSR neutral",
-    "1-0-quadruplex": "1/0 Quadruplex — 1/0 ACSR neutral",
-    "4-0-quadruplex": "4/0 Quadruplex — 4/0 ACSR neutral"
-  };
   const commTypes = { fiber: "Fiber optic", telco: "Copper", catv: "CATV" };
-  const primaryTypes = {
-    "primary-4-acsr": "#4 ACSR (Swan)",
-    "primary-2-aaac": "#2 AAAC (Ames)",
-    "primary-1-0-acsr": "1/0 ACSR (Raven)",
-    "primary-336-4-aac": "336.4 kcmil AAC (Tulip)",
-    "primary-477-acsr": "477 kcmil ACSR (Pelican)",
-    "primary-636-aac": "636 kcmil AAC (Orchid)",
-    "primary-795-aac": "795 kcmil AAC (Arbutus)"
+  const procedure = "West Virginia MRE Procedures Manual";
+  const bare = [
+    { type: "4-acsr", wire: "#4 ACSR (Swan)", id: "04-600", title: "#4 (6/1) ACSR Bare Sag Tables", bareNeutral: true },
+    { type: "2-aaac", wire: "#2 AAAC (Ames)", id: "04-601", title: "#2 (7 Str.) AAAC Bare Sag Tables", bareNeutral: true },
+    { type: "1-0-acsr", wire: "1/0 ACSR (Raven)", id: "04-602", title: "1/0 (6/1 Str.) ACSR Bare Sag Tables", bareNeutral: true },
+    { type: "336-4-aac", wire: "336.4 kcmil AAC (Tulip)", id: "04-604", title: "336.4 (19 Str.) kcmil AAC Bare Sag Tables" },
+    { type: "477-acsr", wire: "477 kcmil ACSR (Pelican)", id: "04-605", title: "477 (18/1 Str) kcmil ACSR Bare Sag Tables" },
+    { type: "636-aac", wire: "636 kcmil AAC (Orchid)", id: "04-606", title: "636 (37 Str.) kcmil AAC Bare Sag Tables" },
+    { type: "795-aac", wire: "795 kcmil AAC (Arbutus)", id: "04-609", title: "795 (37 Str.) AAC Bare Sag Tables" }
+  ];
+  const multiplex = [
+    { type: "6-duplex", wire: "#6 Duplex with #6 ACSR neutral", id: "04-622", title: "# 6 Duplex with # 6 (6/1) ACSR Neutral Sag Tables" },
+    { type: "4-triplex", wire: "#4 Triplex with #4 AAAC neutral", id: "04-624", title: "4 Triplex With 4 AAAC Neutral Sag Tables" },
+    { type: "1-0-triplex", wire: "1/0 Triplex with 1/0 ACSR neutral", id: "04-626", title: "1/0 Triplex with 1/0 ACSR Neutral Sag Tables" },
+    { type: "4-0-triplex", wire: "4/0 Triplex with 2/0 ACSR neutral", id: "04-628", title: "4/0 Triplex with 2/0 ACSR Neutral Sag Tables" },
+    { type: "1-0-quadruplex", wire: "1/0 Quadruplex with 1/0 ACSR neutral", id: "04-636", title: "1/0 Quadruplex with 1/0 ACSR Neutral Sag Tables" },
+    { type: "4-0-quadruplex", wire: "4/0 Quadruplex with 4/0 ACSR neutral", id: "04-638", title: "4/0 Quadruplex with 4/0 ACSR Neutral Sag Tables" }
+  ];
+  const assemblies = Object.fromEntries(multiplex.map(chart => [chart.type, chart]));
+  const exclusion = "The West Virginia MRE procedure excludes this conductor category from re-sagging.";
+  const assemblySource = "FirstEnergy Construction Standards, multiplex assembly sag tables";
+  const bareSource = "FirstEnergy Construction Standards, standalone bare-conductor sag tables";
+  const powerGroups = {
+    "Multiplex secondary": multiplex.map(chart => ({
+      type: chart.type, wire: chart.wire, charts: [chart], source: assemblySource,
+      note: "The chart applies to the complete assembly identified in its title."
+    })),
+    "Primary (excluded)": [
+      ...bare.map(chart => ({
+        type: "primary-" + chart.type, wire: chart.wire, charts: [chart], source: bareSource,
+        note: "Reference only. Primary is excluded from re-sagging.", excluded: true
+      })),
+      { type: "primary", wire: "Primary (wire unknown)", source: procedure,
+        note: "Identify the installed conductor to find its chart.", excluded: true }
+    ],
+    "Neutral — standalone bare": bare.filter(chart => chart.bareNeutral).map(chart => ({
+      type: "neutral-" + chart.type, wire: chart.wire, charts: [chart], source: bareSource,
+      note: "The sheet includes a bare-neutral note. Verify the installed wire and applicable notes."
+    })),
+    "Neutral — multiplex members": [
+      ["neutral-6-acsr", "#6 ACSR in #6 duplex", "6-duplex"],
+      ["neutral-4-aaac", "#4 AAAC in #4 triplex", "4-triplex"],
+      ["neutral-1-0-acsr-assembly", "1/0 ACSR in 1/0 triplex or quadruplex", "1-0-triplex", "1-0-quadruplex"],
+      ["neutral-2-0-acsr", "2/0 ACSR in 4/0 triplex", "4-0-triplex"],
+      ["neutral-4-0-acsr", "4/0 ACSR in 4/0 quadruplex", "4-0-quadruplex"]
+    ].map(([type, wire, ...assemblyTypes]) => ({
+      type, wire, charts: assemblyTypes.map(assembly => assemblies[assembly]), source: assemblySource,
+      note: "These are complete multiplex assembly references. Use a standalone bare-conductor standard for a separate neutral."
+    })),
+    "Open-wire secondary (excluded)": [
+      { type: "open-secondary", wire: "Open-wire secondary", source: procedure,
+        note: "Excluded from re-sagging. CS 04-600 through CS 04-638 contain no dedicated open-wire secondary chart.", excluded: true }
+    ]
   };
-  const assemblyNeutralTypes = {
-    "neutral-6-acsr": { name: "#6 ACSR", standard: "04-622" },
-    "neutral-4-aaac": { name: "#4 AAAC", standard: "04-624" },
-    "neutral-2-0-acsr": { name: "2/0 ACSR", standard: "04-628" },
-    "neutral-4-0-acsr": { name: "4/0 ACSR", standard: "04-638" }
-  };
-  const neutralTypes = {
-    ...Object.fromEntries(Object.entries(primaryTypes).map(([key, name]) => [key.replace(/^primary-/, "neutral-"), name])),
-    ...Object.fromEntries(Object.entries(assemblyNeutralTypes).map(([key, value]) => [key, value.name]))
-  };
-  const standards = {
-    "6-duplex": "04-622", "4-triplex": "04-624", "1-0-triplex": "04-626",
-    "4-0-triplex": "04-628", "1-0-quadruplex": "04-636", "4-0-quadruplex": "04-638",
-    "primary-4-acsr": "04-600", "primary-2-aaac": "04-601", "primary-1-0-acsr": "04-602",
-    "primary-336-4-aac": "04-604", "primary-477-acsr": "04-605",
-    "primary-636-aac": "04-606", "primary-795-aac": "04-609"
-  };
-  function standardFor(type) {
-    const id = standards[type.replace(/^neutral-/, "primary-")] || assemblyNeutralTypes[type]?.standard;
-    return id ? "CS " + id : "";
-  }
+  const powerTypes = Object.fromEntries(Object.values(powerGroups).flat().map(wire => [wire.type, wire]));
+
   function warning(mode, type) {
-    if (mode === "power" && (type === "primary" || type === "open-secondary" || Object.hasOwn(primaryTypes, type))) return { blocked: true, text: "FirstEnergy excludes this conductor type from re-sagging." };
-    if (mode === "communications" && (type === "telco" || type === "catv")) return { blocked: false, text: "Cable weight and suitability require engineering review." };
+    if (mode === "power" && powerTypes[type]?.excluded) return { blocked: true, text: exclusion };
+    if (mode === "communications" && (type === "telco" || type === "catv")) return {
+      blocked: false,
+      text: "Large telco and CATV cables can sag because of their weight. Verify the cause in field photos before considering re-tensioning."
+    };
     return null;
   }
   function inputState(mode, type) {
     const notice = warning(mode, type);
-    const known = mode === "power" ? Object.hasOwn(powerTypes, type) || Object.hasOwn(neutralTypes, type) : mode === "communications" && Object.hasOwn(commTypes, type);
+    const known = mode === "power" ? Object.hasOwn(powerTypes, type) : mode === "communications" && Object.hasOwn(commTypes, type);
     return {
       measurementsEnabled: known && !(notice && notice.blocked),
       notice
     };
   }
   function reference(mode, type) {
-    if (mode === "power" && Object.hasOwn(powerTypes, type)) return {
-      wire: powerTypes[type],
-      standard: standardFor(type),
-      source: "FirstEnergy Construction Standards, Multiplex Secondary Sag Tables",
-      note: "Use the applicable approved standard for engineering review."
-    };
-    if (mode === "power" && (type === "primary" || type === "open-secondary")) return {
-      wire: type === "primary" ? "Primary" : "Open-wire secondary",
-      source: "FE411 workflow",
-      note: "Excluded from re-sagging."
-    };
-    if (mode === "power" && Object.hasOwn(primaryTypes, type)) return {
-      wire: primaryTypes[type],
-      standard: standardFor(type),
-      source: "FirstEnergy Construction Standards, Primary Sag Tables",
-      note: "Excluded from re-sagging."
-    };
-    if (mode === "power" && Object.hasOwn(neutralTypes, type)) return {
-      wire: neutralTypes[type] + " — Neutral",
-      standard: standardFor(type),
-      source: Object.hasOwn(assemblyNeutralTypes, type) ? "FirstEnergy Construction Standards, multiplex assembly reference" : "FirstEnergy Construction Standards, bare conductor references; West Virginia MRE Procedure Document",
-      note: Object.hasOwn(assemblyNeutralTypes, type) ? "This reference identifies a neutral member of a multiplex assembly, not a standalone bare-neutral sag table." : "Confirm neutral suitability for any field adjustment separately."
-    };
+    if (mode === "power" && Object.hasOwn(powerTypes, type)) return powerTypes[type];
     if (mode === "communications" && Object.hasOwn(commTypes, type)) return {
       wire: commTypes[type],
-      source: "FE411 workflow, communication re-tensioning guidance",
-      note: "Use engineering-approved clearance measurements."
+      source: procedure + ", Principles of Re-Tensioning Communication Cables",
+      note: "Check the procedure for the specific ground or comm-to-comm clearance case and its exceptions."
     };
     return null;
   }
   function migrateType(mode, data = {}) {
     if (!data || typeof data !== "object") return "";
-    if (mode === "power" && data.type === "multiplex") return Object.hasOwn(powerTypes, data.wire) ? data.wire : "";
+    if (mode === "power" && data.type === "multiplex") return Object.hasOwn(assemblies, data.wire) ? data.wire : "";
     return reference(mode, data.type) ? data.type : "";
   }
-  return { inches, format, compare, warning, inputState, reference, migrateType };
+  return { inches, format, compare, powerGroups, warning, inputState, reference, migrateType };
 });

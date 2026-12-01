@@ -44,7 +44,9 @@ A lightweight, browser-based toolkit for utility design and make-ready engineeri
 
 - Separate Communications and Power tabs with independent locally saved inputs.
 - Compare measured clearance and engineering-approved proposed clearance against an entered minimum, in whole feet and inches.
-- Individual wire-type selection identifies documented multiplex, primary and neutral conductor constructions and communication cable categories. Primary and open-wire secondary remain excluded; the individual neutral types support clearance assessment. Neutral components identified only in multiplex standards are marked as assembly references, not standalone bare-wire tables. An expandable reference identifies the selected construction, standard identifier, and source. No tension settings or field adjustment instructions are generated.
+- Select an individual wire to open the corresponding FirstEnergy sag chart. The page shows each standard's identifier and printed title, plus the original sheet with its units, ruling-span tables, shading, and notes. Each chart links to its original PDF and works offline.
+- Primary and open-wire secondary assessment stays disabled. The neutral groups distinguish standalone bare wires from members of multiplex assemblies. The measurements are entered manually. The charts supply reference data only.
+- See the [conductor and workflow audit](docs/mon-power-retension.md) for the full source inventory, workflow differences, and discrepancies.
 
 ### Feet & Inches
 
@@ -57,7 +59,7 @@ A lightweight, browser-based toolkit for utility design and make-ready engineeri
 
 ## Online and offline use
 
-Visit the [GitHub Pages site](https://azx-215.github.io/mre-clearance-calculators/) or download the repository as a ZIP, extract it, and open `index.html` in your browser. Keep the HTML, CSS and JavaScript files together. No internet connection, installation, account or external scripts are required after download.
+Visit the [GitHub Pages site](https://azx-215.github.io/mre-clearance-calculators/) or download the repository as a ZIP, extract it, and open `index.html` in your browser. Keep the HTML, CSS, JavaScript, and `references/` folder together. No internet connection, installation, account or external scripts are required after download.
 
 A local Google Drive, OneDrive or Dropbox folder also works. Open the HTML files from File Explorer instead of from the cloud provider's web preview.
 

@@ -3,6 +3,7 @@
   const core = window.MonPowerAssessment;
   const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
   const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+  const chartTemplate = document.getElementById("chart-template");
   const key = "mon-power-assessment-v1";
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (_) {}
@@ -30,8 +31,17 @@
     const form = panel.querySelector("form");
     const type = form.elements.type;
     const reference = panel.querySelector(".wire-reference");
+    const chartList = reference.querySelector(".chart-list");
     const summary = panel.querySelector(".result-summary");
     const warning = panel.querySelector(".warning");
+    if (mode === "power") {
+      for (const [label, wires] of Object.entries(core.powerGroups)) {
+        const group = document.createElement("optgroup");
+        group.label = label;
+        for (const wire of wires) group.append(new Option(wire.wire, wire.type));
+        type.append(group);
+      }
+    }
     panel.querySelectorAll(".measurement").forEach(group => {
       const name = group.dataset.measure;
       const heading = document.createElement("label");
@@ -61,12 +71,38 @@
       if (form.elements[name] && typeof value === "string") form.elements[name].value = value;
     });
     type.value = core.migrateType(mode, saved[mode]);
+    let lastType;
+    function renderReference() {
+      if (lastType === type.value) return;
+      lastType = type.value;
+      const source = core.reference(mode, type.value);
+      const charts = source?.charts || [];
+      reference.hidden = !source;
+      if (!source) reference.open = false;
+      reference.querySelectorAll("[data-reference]").forEach(element => {
+        element.textContent = element.dataset.reference === "standard"
+          ? charts.map(chart => "CS " + chart.id).join(" / ")
+          : source?.[element.dataset.reference] || "";
+      });
+      if (!chartList) return;
+      chartList.replaceChildren(...charts.map(chart => {
+        const figure = chartTemplate.content.cloneNode(true);
+        const title = "CS " + chart.id + " — " + chart.title;
+        const path = "references/firstenergy/cs-" + chart.id;
+        figure.querySelector("h3").textContent = title;
+        const pdf = figure.querySelector("a");
+        pdf.href = path + ".pdf";
+        pdf.setAttribute("aria-label", "Open original PDF for " + title);
+        const image = figure.querySelector("img");
+        image.alt = title + ". Includes all three ruling-span tables, shading, and notes.";
+        image.src = path + ".png";
+        return figure;
+      }));
+    }
     function render() {
       const state = core.inputState(mode, type.value);
       const notice = state.notice;
-      const source = core.reference(mode, type.value);
-      reference.hidden = !source;
-      reference.querySelectorAll("[data-reference]").forEach(element => { element.textContent = source ? source[element.dataset.reference] || "" : ""; });
+      renderReference();
       const disabled = !state.measurementsEnabled;
       form.querySelectorAll(".measurement input").forEach(input => { input.disabled = disabled; });
       panel.classList.toggle("is-blocked", disabled);
