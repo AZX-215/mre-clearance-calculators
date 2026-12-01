@@ -9,6 +9,9 @@
 .assessment-form { display: grid; gap: 10px; }
 .assessment-form label { margin: 0; }
 .assessment-form select { width: 100%; }
+.assessment-form :disabled { background: #edf1f5; color: #7b8996; border-color: var(--suite-border); cursor: not-allowed; opacity: 1; }
+.mode-panel.is-blocked .measurement, .mode-panel.is-blocked .assessment-results .stat { opacity: .55; }
+.mode-panel.is-blocked .assessment-results .stat .v { color: var(--suite-muted); }
 .assessment-form button { justify-self: start; margin-top: 6px; }
 .measurement { display: grid; gap: 5px; }
 .measurement-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
