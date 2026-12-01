@@ -42,7 +42,8 @@ A lightweight, browser-based toolkit for utility design and make-ready engineeri
 
 ### Mon Power Re-sagging & Re-tensioning Assessment
 
-- Separate Communications and Power tabs with independent locally saved inputs.
+- Separate Communications and Power tabs with independent locally saved inputs and optional span length for the assessment record.
+- Communication wire options match the 23 distinct Mon Power Model labels (fiber optic, ADSS and telecom copper). CATV is classified under fiber optic for this project; legacy unsized selections require selecting a model wire size.
 - Compare measured clearance and engineering-approved proposed clearance against an entered minimum, in whole feet and inches.
 - Select an individual wire to open the corresponding FirstEnergy sag chart. The page shows each standard's identifier and printed title, plus the original sheet with its units, ruling-span tables, shading, and notes. Each chart links to its original PDF and works offline.
 - Primary and open-wire secondary assessment stays disabled. The neutral groups distinguish standalone bare wires from members of multiplex assemblies. The measurements are entered manually. The charts supply reference data only.

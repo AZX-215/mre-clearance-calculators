@@ -34,8 +34,9 @@
     const chartList = reference.querySelector(".chart-list");
     const summary = panel.querySelector(".result-summary");
     const warning = panel.querySelector(".warning");
-    if (mode === "power") {
-      for (const [label, wires] of Object.entries(core.powerGroups)) {
+    {
+      const groups = mode === "power" ? core.powerGroups : core.commGroups;
+      for (const [label, wires] of Object.entries(groups)) {
         const group = document.createElement("optgroup");
         group.label = label;
         for (const wire of wires) group.append(new Option(wire.wire, wire.type));
@@ -104,7 +105,7 @@
       const notice = state.notice;
       renderReference();
       const disabled = !state.measurementsEnabled;
-      form.querySelectorAll(".measurement input").forEach(input => { input.disabled = disabled; });
+      form.querySelectorAll(".measurement input, input[name=\"span-length\"]").forEach(input => { input.disabled = disabled; });
       panel.classList.toggle("is-blocked", disabled);
       warning.hidden = !notice;
       warning.textContent = notice ? notice.text : "";
