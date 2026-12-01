@@ -20,22 +20,50 @@
     if (![existing, proposed, minimum].every(n => Number.isSafeInteger(n) && n >= 0)) return null;
     return { existingMargin: existing - minimum, proposedMargin: proposed - minimum, change: proposed - existing };
   }
-  function warning(mode, type, wire) {
+  const powerTypes = {
+    "6-duplex": "#6 Duplex — #6 ACSR neutral",
+    "4-triplex": "#4 Triplex — #4 AAAC neutral",
+    "1-0-triplex": "1/0 Triplex — 1/0 ACSR neutral",
+    "4-0-triplex": "4/0 Triplex — 2/0 ACSR neutral",
+    "1-0-quadruplex": "1/0 Quadruplex — 1/0 ACSR neutral",
+    "4-0-quadruplex": "4/0 Quadruplex — 4/0 ACSR neutral"
+  };
+  const commTypes = { fiber: "Fiber optic", telco: "Copper", catv: "CATV" };
+  function warning(mode, type) {
     if (mode === "power" && (type === "primary" || type === "open-secondary")) return { blocked: true, text: "FirstEnergy excludes this conductor type from re-sagging." };
-    if (mode === "power" && type === "other") return { blocked: true, text: "Conductor eligibility requires engineering review." };
-    if (mode === "power" && type === "multiplex" && wire === "other") return { blocked: true, text: "Wire type requires engineering review." };
-    if (mode === "communications" && type === "other") return { blocked: true, text: "Wire type requires engineering review." };
     if (mode === "communications" && (type === "telco" || type === "catv")) return { blocked: false, text: "Cable weight and suitability require engineering review." };
     return null;
   }
-  function inputState(mode, type, wire) {
-    const notice = warning(mode, type, wire);
-    const needsWire = mode === "power" && type === "multiplex";
+  function inputState(mode, type) {
+    const notice = warning(mode, type);
+    const known = mode === "power" ? Object.hasOwn(powerTypes, type) : mode === "communications" && Object.hasOwn(commTypes, type);
     return {
-      wireEnabled: needsWire,
-      measurementsEnabled: Boolean(type) && !(notice && notice.blocked) && (!needsWire || Boolean(wire)),
+      measurementsEnabled: known && !(notice && notice.blocked),
       notice
     };
   }
-  return { inches, format, compare, warning, inputState };
+  function reference(mode, type) {
+    if (mode === "power" && Object.hasOwn(powerTypes, type)) return {
+      wire: powerTypes[type],
+      source: "FirstEnergy Construction Standards, Multiplex Secondary Sag Tables",
+      note: "Use the applicable approved standard for engineering review."
+    };
+    if (mode === "power" && (type === "primary" || type === "open-secondary")) return {
+      wire: type === "primary" ? "Primary" : "Open-wire secondary",
+      source: "FE411 workflow",
+      note: "Excluded from re-sagging."
+    };
+    if (mode === "communications" && Object.hasOwn(commTypes, type)) return {
+      wire: commTypes[type],
+      source: "FE411 workflow, communication re-tensioning guidance",
+      note: "Use engineering-approved clearance measurements."
+    };
+    return null;
+  }
+  function migrateType(mode, data = {}) {
+    if (!data || typeof data !== "object") return "";
+    if (mode === "power" && data.type === "multiplex") return Object.hasOwn(powerTypes, data.wire) ? data.wire : "";
+    return reference(mode, data.type) ? data.type : "";
+  }
+  return { inches, format, compare, warning, inputState, reference, migrateType };
 });
