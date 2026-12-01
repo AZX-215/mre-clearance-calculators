@@ -22,7 +22,7 @@ test("compares provided measurements without deriving a proposed value", () => {
 test("excluded power categories block assessment", () => {
   assert.equal(core.warning("power", "primary").blocked, true);
   assert.equal(core.warning("power", "open-secondary").blocked, true);
-  assert.equal(core.warning("communications", "catv").blocked, false);
+  assert.equal(core.warning("communications", "telecom-0.500").blocked, false);
   assert.equal(core.warning("power", "multiplex"), null);
 });
 test("wire selection and unsupported types disable all measurements", () => {
@@ -34,7 +34,7 @@ test("wire selection and unsupported types disable all measurements", () => {
   assert.equal(core.inputState("power", "other").measurementsEnabled, false);
   assert.equal(core.inputState("power", "1-0-triplex").measurementsEnabled, true);
   assert.equal(core.inputState("communications", "other").measurementsEnabled, false);
-  assert.equal(core.inputState("communications", "fiber").measurementsEnabled, true);
+  assert.equal(core.inputState("communications", "fiber-0.500").measurementsEnabled, true);
 });
 test("individual wire selection migrates existing saved values and supplies a reference", () => {
   assert.equal(core.migrateType("power", {type:"multiplex",wire:"1-0-triplex"}), "1-0-triplex");
@@ -43,7 +43,8 @@ test("individual wire selection migrates existing saved values and supplies a re
   assert.equal(core.migrateType("communications", {type:"other"}), "");
   assert.equal(core.migrateType("power", {type:"primary"}), "primary");
   assert.match(core.reference("power", "1-0-triplex").wire, /1\/0 Triplex/);
-  assert.equal(core.reference("communications", "catv").wire, "CATV");
+  assert.equal(core.reference("communications", "catv"), null);
+  assert.equal(core.reference("communications", "fiber-0.500").wire, "FIBER - 0.500 (7/0)");
   assert.equal(core.reference("power", "other"), null);
 });
 test("every selector entry maps to the audited chart IDs and preserves exclusions", () => {
@@ -102,4 +103,24 @@ test("saved unsupported neutral selections reset without selecting a different c
     assert.equal(core.inputState("power", type).measurementsEnabled, false);
     assert.equal(core.migrateType("power", {type}), "");
   }
+});
+
+test("communication model classifications are individual, complete and unique", () => {
+  assert.deepEqual(Object.keys(core.commGroups), ["Fiber optic","ADSS","Telecom (copper)"]);
+  assert.deepEqual(Object.values(core.commGroups).map(wires => wires.length), [4,7,12]);
+  const types = Object.values(core.commGroups).flat();
+  assert.equal(new Set(types.map(item => item.type)).size, 23);
+  for (const {type, wire} of types) {
+    assert.equal(core.inputState("communications", type).measurementsEnabled, true);
+    assert.equal(core.reference("communications", type).wire, wire);
+    assert.equal(core.migrateType("communications", {type}), type);
+  }
+  for (const type of ["fiber","telco","catv"]) assert.equal(core.migrateType("communications", {type}), "");
+  assert.equal(core.reference("communications", "telecom-3.000").wire, "TELECOM - 3.000 (7/0)");
+});
+test("span length is recorded as context and not used to derive field adjustments", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "mon-power-retension.html"), "utf8");
+  assert.equal((html.match(/name="span-length"/g) || []).length, 2);
+  assert.doesNotMatch(html, /<option value="catv"/);
+  assert.deepEqual(core.compare(20, 25, 23), {existingMargin: -3, proposedMargin: 2, change: 5});
 });
