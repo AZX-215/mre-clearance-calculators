@@ -23,4 +23,9 @@
 .result-summary[data-state="below"] { color: #9a3412; background: #fff0ed; border-color: #e8b8aa; }
 .result-summary[data-state="meets"] { color: #245b38; background: #eff8f1; border-color: #abe1b9; }
 .warning { margin: 0; border: 1px solid #dfc680; border-radius: 8px; background: #fff8e8; color: #72530a; padding: 12px; font-size: 13px; }
+.wire-reference { margin-top: 20px; }
+.wire-reference .table-wrap { overflow-x: auto; }
+.wire-reference table { width: 100%; border-collapse: collapse; }
+.wire-reference th, .wire-reference td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--suite-border); }
+.wire-reference th { width: 24%; color: var(--brand-dark); background: var(--brand-light); }
 @media (max-width: 650px) { .assessment-grid { grid-template-columns: 1fr; } .mode-tabs { width: 100%; } .mode-tabs button { flex: 1; min-width: 0; } }
