@@ -27,7 +27,7 @@
 .assessment-form button { justify-self: start; margin-top: 6px; }
 .measurement { display: grid; gap: 5px; }
 .pole-letter { font-weight: 800; }
-[data-measure="attachment-a"] .pole-letter { color: var(--brand-dark); }
+[data-measure="attachment-a"] .pole-letter { color: #245b38; }
 [data-measure="attachment-b"] .pole-letter { color: #8b4521; }
 .measurement-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .measurement-fields input { width: 100%; }
