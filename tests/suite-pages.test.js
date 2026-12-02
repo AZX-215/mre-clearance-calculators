@@ -31,7 +31,7 @@ test('every calculator loads the shared number picker and numeric entries opt in
   const monPages = ['mon-power-midspan.html', 'mon-power-retension.html'];
   for (const page of [...pages, ...monPages]) {
     assert.match(read(page), /href="number-picker\.css\?v=\d+"/);
-    assert.match(read(page), /src="number-picker\.js\?v=\d+"/);
+    assert.match(read(page), /src="number-picker\.js\?v=\d+(?:-\d+)?"/);
   }
   for (const file of [...pages, ...monPages, 'feet-inches-app.js', 'mon-power-midspan-app.js']) {
     for (const [input] of read(file).matchAll(/<(?:input|textarea)\b[^>]*>/g)) {

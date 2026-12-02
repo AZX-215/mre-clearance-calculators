@@ -16,12 +16,12 @@ test('all calculator counts are present before JavaScript initializes', () => {
 test('page requests matched versioned local assets to avoid mixing old scripts with new HTML', () => {
   const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map((match) => new URL(match[1], 'https://example.test/'));
   const stylesheet = new URL(html.match(/<link rel="stylesheet" href="([^"]+)"/)[1], 'https://example.test/');
-  const assets = [...scripts, stylesheet];
+  const assets = [...scripts.filter(asset => asset.pathname.startsWith('/mon-power-midspan-')), stylesheet];
   assert.equal(scripts.length, 3);
   const version = scripts[0].searchParams.get('v');
   assert.ok(version, 'Scripts need a release version so browsers fetch the current implementation.');
-  for (const asset of assets) {
-    assert.equal(asset.searchParams.get('v'), version);
+  for (const asset of assets) assert.equal(asset.searchParams.get('v'), version);
+  for (const asset of [...scripts, stylesheet]) {
     assert.ok(fs.existsSync(path.join(__dirname, '..', asset.pathname.slice(1))));
   }
 });

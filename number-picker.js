@@ -1,15 +1,17 @@
 (function () {
   'use strict';
 
+  const generalRange = [1, 999, 1];
+  const inchRemainderRange = [1, 11, 1];
   const ranges = {
-    span: [1, 1000, 1, 100],
-    'ugi-span': [100, 290, 1, 130],
-    height: [0, 200, 1, 20],
-    inches: [0, 11.75, 0.25, 0],
-    'whole-inches': [0, 11, 1, 0],
-    'decimal-feet': [-200, 200, 0.25, 0],
-    'decimal-inches': [-24, 24, 0.25, 0],
-    factor: [-20, 20, 0.1, 1],
+    span: [1, 999, 100],
+    'ugi-span': [100, 290, 130],
+    height: [1, 999, 20],
+    inches: inchRemainderRange,
+    'whole-inches': inchRemainderRange,
+    'decimal-feet': generalRange,
+    'decimal-inches': generalRange,
+    factor: generalRange,
   };
   const selector = '[data-number-picker]';
   const picker = document.createElement('div');
@@ -71,15 +73,15 @@
     }
     field = input;
     trigger = button;
-    const [min, max, step, fallback] = ranges[input.dataset.numberPicker];
-    const values = Array.from({ length: Math.round((max - min) / step) + 1 }, (_, index) => {
-      const value = String(Number((min + index * step).toFixed(2)));
+    const [min, max, fallback] = ranges[input.dataset.numberPicker];
+    const values = Array.from({ length: max - min + 1 }, (_, index) => {
+      const value = String(min + index);
       return new Option(value, value);
     });
     const text = input.value.trim();
     const current = input.tagName === 'TEXTAREA' ? text.split(/[\s,]+/).at(-1) : text;
     const value = current && Number.isFinite(Number(current)) ? Number(current) : fallback;
-    const selected = Math.max(0, Math.min(values.length - 1, Math.round((value - min) / step)));
+    const selected = Math.max(0, Math.min(values.length - 1, Math.round(value) - min));
     options.replaceChildren(...values);
     options.selectedIndex = selected;
     options.setAttribute('aria-label', title);

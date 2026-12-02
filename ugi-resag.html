@@ -71,6 +71,6 @@ function buildPoleOptions(){$("poleLength").innerHTML=Object.keys(POLE_DEPTH).ma
 function buildDepthChart(){let h='<table><thead><tr><th>Pole length (ft)</th><th>Soft ground</th><th>Solid ground</th><th>Rock</th></tr></thead><tbody>';for(const pole of Object.keys(POLE_DEPTH)){const d=POLE_DEPTH[pole];h+=`<tr><td>${pole}</td><td>${d.soft}</td><td>${d.solid}</td><td>${d.rock}</td></tr>`}h+='</tbody></table>';$("depthChart").innerHTML=h}
 buildConductorOptions();buildChart();buildPoleOptions();buildDepthChart();["conductor","span","p1ft","p1in","p2ft","p2in"].forEach(id=>$(id).addEventListener("input",update));["poleLength","groundType"].forEach(id=>$(id).addEventListener("change",updateDepth));$("conductor").value="#2 Triplex";$("span").value="130";$("poleLength").value="35";$("groundType").value="soft";update();updateDepth();
 </script>
-<script src="number-picker.js?v=20261202"></script>
+<script src="number-picker.js?v=20261202-2"></script>
 </body>
 </html>
