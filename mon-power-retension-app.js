@@ -162,8 +162,7 @@
         }
         if (results.excess <= 0) return "The measured sag does not exceed the " + (mode === "power" ? "chart value." : "model estimate.");
         summary.dataset.state = "candidate";
-        return "Excess sag of " + core.format(results.excess) +
-          ". Candidate for field review. Confirm visible slack is causing the clearance violation and check field feasibility.";
+        return "Excess sag of " + core.format(results.excess) + ". Candidate for re-tensioning.";
       };
       const heights = Object.keys(labels).map(name => core.inches(form.elements[name + "-feet"].value, form.elements[name + "-inches"].value));
       const span = form.elements["span-length"].valueAsNumber;
