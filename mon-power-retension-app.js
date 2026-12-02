@@ -74,6 +74,7 @@
     const summary = panel.querySelector(".result-summary");
     const basis = panel.querySelector(".result-basis");
     const warning = panel.querySelector(".warning");
+    const midspan = panel.querySelector(".midspan-estimate");
     {
       const groups = mode === "power" ? core.powerGroups : core.commGroups;
       for (const [label, wires] of Object.entries(groups)) {
@@ -186,6 +187,12 @@
         const value = results?.[el.dataset.result];
         el.textContent = Number.isFinite(value) ? core.format(value) : "—";
       });
+      if (midspan) {
+        const isProposal = summary.dataset.state === "candidate";
+        midspan.classList.toggle("is-proposed", isProposal);
+        midspan.querySelector(".k").textContent = isProposal ? "Proposed midspan in Katapult" : "Midspan height estimate";
+        midspan.querySelector(".ice-note").hidden = !Number.isFinite(results?.finalHeight);
+      }
       basis.textContent = lookup?.basis || "";
       basis.hidden = !basis.textContent;
       saved[mode] = Object.fromEntries(Array.from(form.elements)

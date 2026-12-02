@@ -23,6 +23,15 @@
 .measurement-fields label { display: grid; gap: 4px; font-size: 12px; }
 .assessment-results { display: grid; gap: 10px; }
 .assessment-results .stat .v { font-size: 24px; font-weight: 750; color: var(--brand-dark); }
+.assessment-results .stat.midspan-estimate.is-proposed {
+  background: var(--brand-light);
+  border-color: var(--brand-edge);
+  border-inline-start: 4px solid var(--brand);
+  padding: 14px 16px;
+}
+.assessment-results .midspan-estimate.is-proposed .k { color: var(--brand-dark); font-size: 14px; font-weight: 700; }
+.assessment-results .midspan-estimate.is-proposed .v { font-size: clamp(30px, 4vw, 40px); }
+.midspan-estimate .ice-note { margin: 4px 0 0; color: var(--suite-muted); font-size: 13px; }
 .result-summary { margin: 0; color: var(--suite-muted); padding: 10px; border: 1px solid var(--suite-border); border-radius: 8px; }
 .result-summary[data-state="candidate"] { color: #245b38; background: #eff8f1; border-color: #abe1b9; }
 .warning { margin: 0; border: 1px solid #dfc680; border-radius: 8px; background: #fff8e8; color: #72530a; padding: 12px; font-size: 13px; }

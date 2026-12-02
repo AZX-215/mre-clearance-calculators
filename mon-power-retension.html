@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>Mon Power Re-sagging &amp; Re-tensioning Calculator</title>
   <link rel="stylesheet" href="suite.css?v=20261125-2">
-  <link rel="stylesheet" href="mon-power-retension.css?v=20261201-12">
+  <link rel="stylesheet" href="mon-power-retension.css?v=20261202-1">
 </head>
 <body class="tool mon">
 <main class="wrap assessment">
@@ -85,10 +85,14 @@
       </form>
       <div class="assessment-results" aria-live="polite">
         <p class="warning" hidden></p>
+        <div class="stat midspan-estimate">
+          <div class="k">Midspan height estimate</div>
+          <div class="v" data-result="finalHeight">—</div>
+          <p class="ice-note" hidden>Includes ice sag at 32°F.</p>
+        </div>
         <div class="stat"><div class="k">Average attachment height</div><div class="v" data-result="average">—</div></div>
         <div class="stat"><div class="k">Existing sag</div><div class="v" data-result="existingSag">—</div></div>
         <div class="stat"><div class="k">32°F final sag</div><div class="v" data-result="referenceSag">—</div></div>
-        <div class="stat"><div class="k">Estimated maximum final midpoint height</div><div class="v" data-result="finalHeight">—</div></div>
         <p class="result-basis" hidden></p>
         <p class="result-summary">Select a wire type.</p>
       </div>
@@ -119,6 +123,6 @@
 <script src="mon-power-sag-data.js?v=20261201-11"></script>
 <script src="mon-power-comm-data.js?v=20261201-11"></script>
 <script src="mon-power-retension-core.js?v=20261201-14"></script>
-<script src="mon-power-retension-app.js?v=20261201-14"></script>
+<script src="mon-power-retension-app.js?v=20261202-1"></script>
 </body>
 </html>
