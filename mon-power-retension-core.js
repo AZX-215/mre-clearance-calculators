@@ -68,7 +68,7 @@
     ["636-aac", 'AAC 636 "ORCHID" (37/0)'],
     ["795-aac", 'AAC 795 "ABUTUS" (37/0)']
   ];
-  const exclusion = "The West Virginia MRE procedure excludes this conductor category from re-sagging.";
+  const exclusion = "FirstEnergy excludes this conductor category from re-sagging";
   const assemblySource = "FirstEnergy Construction Standards, multiplex assembly sag tables";
   const bareSource = "FirstEnergy Construction Standards, standalone bare-conductor sag tables";
   const neutralSource = "Katapult Mon Power Model, Wire Specs";
@@ -78,15 +78,11 @@
       type: chart.type, wire: chart.wire, charts: [chart], source: assemblySource,
       note: "The chart applies to the complete assembly identified in its title."
     })),
-    "Primary (excluded)": [
-      ...bare.map(chart => ({
-        type: "primary-" + chart.type, wire: chart.wire, charts: [chart], source: bareSource,
-        note: "Reference only. Primary is excluded from re-sagging.", excluded: true
-      })),
-      { type: "primary", wire: "Primary (wire unknown)", source: procedure,
-        note: "Identify the installed conductor to find its chart.", excluded: true }
-    ],
-    "Neutral — standalone bare": neutralCatalog.map(([type, wire]) => {
+    "Primary (reference only)": bare.map(chart => ({
+      type: "primary-" + chart.type, wire: chart.wire, charts: [chart], source: bareSource,
+      note: "Reference only. Primary is excluded from re-sagging.", referenceOnly: true
+    })),
+    "Neutral": neutralCatalog.map(([type, wire]) => {
       const chart = bare.find(sheet => sheet.type === type && sheet.bareNeutral);
       return {
         type: "neutral-" + type,
@@ -105,7 +101,8 @@
   const powerTypes = Object.fromEntries(Object.values(powerGroups).flat().map(wire => [wire.type, wire]));
 
   function warning(mode, type) {
-    if (mode === "power" && powerTypes[type]?.excluded) return { blocked: true, text: exclusion };
+    const wire = mode === "power" ? reference(mode, type) : null;
+    if (wire?.excluded || wire?.referenceOnly) return { blocked: Boolean(wire.excluded), exclusion: true, text: exclusion };
     if (mode === "communications" && typeof type === "string" && type.startsWith("telecom-") && Object.hasOwn(commTypes, type)) return {
       blocked: false,
       text: "Cable weight and suitability require engineering review."

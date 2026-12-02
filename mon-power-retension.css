@@ -45,6 +45,7 @@
 .result-summary { margin: 0; color: var(--suite-muted); padding: 10px; border: 1px solid var(--suite-border); border-radius: 8px; }
 .result-summary[data-state="candidate"] { color: #245b38; background: #eff8f1; border-color: #abe1b9; }
 .warning { margin: 0; border: 1px solid #dfc680; border-radius: 8px; background: #fff8e8; color: #72530a; padding: 12px; font-size: 13px; }
+.warning.is-exclusion { border-color: #e9a9a8; background: #fff0f0; color: #8a2530; }
 .wire-reference { margin-top: 20px; }
 .reference-standard { margin-left: 8px; color: var(--brand-dark); font-weight: 750; }
 .reference-standard:empty { display: none; }

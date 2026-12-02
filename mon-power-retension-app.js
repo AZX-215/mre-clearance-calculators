@@ -158,6 +158,7 @@
       if (ruling && !core.reference(mode, type.value)?.charts?.length) ruling.disabled = true;
       panel.classList.toggle("is-blocked", disabled);
       warning.hidden = !notice;
+      warning.classList.toggle("is-exclusion", Boolean(notice?.exclusion));
       warning.textContent = notice ? notice.text : "";
       const describe = (lookup, results) => {
         if (lookup.status === "ambiguous-cell") return "The source cell reads " + lookup.printed + ". Confirm the intended sag with FirstEnergy.";
@@ -167,8 +168,10 @@
           return "Model estimate only. Confirm matching field conditions to screen for excess sag.";
         }
         if (results.excess <= 0) return "The measured sag does not exceed the " + (mode === "power" ? "chart value." : "model estimate.");
+        const excess = "Excess sag of " + core.format(results.excess) + ".";
+        if (notice?.exclusion) return excess + " Reference only.";
         summary.dataset.state = "candidate";
-        return "Excess sag of " + core.format(results.excess) + ". Candidate for re-tensioning.";
+        return excess + " Candidate for re-tensioning.";
       };
       const heights = Object.keys(labels).map(name => core.inches(form.elements[name + "-feet"].value, form.elements[name + "-inches"].value));
       const span = form.elements["span-length"].valueAsNumber;

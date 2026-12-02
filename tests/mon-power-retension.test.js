@@ -39,7 +39,7 @@ test("power uses printed 32°F values, identifies the source section, and flags 
   assert.equal(core.powerSag("6-duplex", 249).status, "ambiguous-cell");
   assert.match(core.powerSag("1-0-triplex", 150).basis, /04-626/);
   assert.match(core.powerSag("1-0-quadruplex", 150).basis, /04-636/);
-  assert.equal(core.powerSag("primary-2-aaac", 150).status, "excluded");
+  assert.deepEqual(core.powerSag("primary-2-aaac", 150), core.powerSag("neutral-2-aaac", 150));
   assert.equal(core.powerSag("open-secondary", 150).status, "excluded");
 });
 test("Power rounds to the nearest printed row, uses the longer row on ties, and respects the chart range", () => {
@@ -61,16 +61,19 @@ test("Power rounds to the nearest printed row, uses the longer row on ties, and 
   assert.equal(core.powerSag(triplex, 99.9).status, "off-table");
   assert.equal(core.powerSag(triplex, 350.1).status, "off-table");
 });
-test("excluded power categories block assessment", () => {
-  assert.equal(core.warning("power", "primary").blocked, true);
-  assert.equal(core.warning("power", "open-secondary").blocked, true);
+test("primary measurements are reference only and open-wire secondary blocks assessment", () => {
+  const text = "FirstEnergy excludes this conductor category from re-sagging";
+  assert.deepEqual(core.inputState("power", "primary-2-aaac"), {
+    measurementsEnabled: true, notice: { blocked: false, exclusion: true, text }
+  });
+  assert.deepEqual(core.inputState("power", "open-secondary"), {
+    measurementsEnabled: false, notice: { blocked: true, exclusion: true, text }
+  });
   assert.equal(core.warning("communications", "telecom-0.500").blocked, false);
   assert.equal(core.warning("power", "multiplex"), null);
 });
 test("wire selection and unsupported types disable all measurements", () => {
-  const excluded = core.inputState("power", "primary");
-  assert.equal(excluded.measurementsEnabled, false);
-  assert.match(excluded.notice.text, /West Virginia MRE procedure excludes/);
+  assert.deepEqual(core.inputState("power", "primary"), { measurementsEnabled: false, notice: null });
   assert.equal(core.inputState("power", "open-secondary").measurementsEnabled, false);
   assert.equal(core.inputState("power", "multiplex").measurementsEnabled, false);
   assert.equal(core.inputState("power", "other").measurementsEnabled, false);
@@ -83,7 +86,7 @@ test("individual wire selection migrates existing saved values and supplies a re
   assert.equal(core.migrateType("power", {type:"multiplex",wire:"neutral-2-aaac"}), "");
   assert.equal(core.migrateType("power", {type:"other"}), "");
   assert.equal(core.migrateType("communications", {type:"other"}), "");
-  assert.equal(core.migrateType("power", {type:"primary"}), "primary");
+  assert.equal(core.migrateType("power", {type:"primary"}), "");
   assert.match(core.reference("power", "1-0-triplex").wire, /1\/0 Triplex/);
   assert.equal(core.reference("communications", "catv"), null);
   assert.equal(core.reference("communications", "fiber-0.500").wire, "FIBER - 0.500 (7/0)");
@@ -95,12 +98,12 @@ test("every selector entry maps to the audited chart IDs and preserves exclusion
       "6-duplex": [622], "4-triplex": [624], "1-0-triplex": [626],
       "4-0-triplex": [628], "1-0-quadruplex": [636], "4-0-quadruplex": [638]
     },
-    "Primary (excluded)": {
+    "Primary (reference only)": {
       "primary-4-acsr": [600], "primary-2-aaac": [601], "primary-1-0-acsr": [602],
       "primary-336-4-aac": [604], "primary-477-acsr": [605],
-      "primary-636-aac": [606], "primary-795-aac": [609], primary: []
+      "primary-636-aac": [606], "primary-795-aac": [609]
     },
-    "Neutral — standalone bare": {
+    "Neutral": {
       "neutral-4-copperweld": [], "neutral-6-copperweld": [],
       "neutral-6-cu": [], "neutral-2-cu": [], "neutral-1-cu": [], "neutral-1-0-cu": [],
       "neutral-4-acsr": [600], "neutral-2-acsr": [], "neutral-1-0-acsr": [602],
