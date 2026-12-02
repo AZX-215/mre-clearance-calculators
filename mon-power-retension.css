@@ -31,7 +31,8 @@
 [data-measure="attachment-b"] .pole-letter { color: #8b4521; }
 .measurement-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .measurement-fields input { width: 100%; }
-.measurement-fields label { display: grid; gap: 4px; font-size: 12px; }
+.measurement-fields > div { display: grid; gap: 4px; min-width: 0; }
+.measurement-fields label { font-size: 12px; }
 .assessment-results { display: grid; gap: 10px; }
 .assessment-results .stat .v { font-size: 24px; font-weight: 750; color: var(--brand-dark); }
 .assessment-results .stat.midspan-estimate.is-proposed {

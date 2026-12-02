@@ -26,3 +26,19 @@ test('one light-themed entry per calculator, with a common stylesheet and return
   assert.doesNotMatch(home, /href="(?:blue|grey)\.html"/);
   for (const legacy of ['blue.html', 'grey.html']) assert.match(read(legacy), /url=light\.html/);
 });
+
+test('every calculator loads the shared number picker and numeric entries opt in', () => {
+  const monPages = ['mon-power-midspan.html', 'mon-power-retension.html'];
+  for (const page of [...pages, ...monPages]) {
+    assert.match(read(page), /href="number-picker\.css\?v=\d+"/);
+    assert.match(read(page), /src="number-picker\.js\?v=\d+"/);
+  }
+  for (const file of [...pages, ...monPages, 'feet-inches-app.js', 'mon-power-midspan-app.js']) {
+    for (const [input] of read(file).matchAll(/<(?:input|textarea)\b[^>]*>/g)) {
+      if (/inputmode=|type="number"|id="rsInput"/.test(input)) {
+        assert.match(input, /data-number-picker=/, `Missing picker in ${file}: ${input}`);
+      }
+    }
+  }
+  assert.match(read('mon-power-retension-app.js'), /input\.dataset\.numberPicker = unit === "feet" \? "height" : "whole-inches"/);
+});

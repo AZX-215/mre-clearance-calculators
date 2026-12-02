@@ -17,7 +17,7 @@ test('page offers up to eight calculators and a clear-all action', () => {
   assert.match(app, /MAX_CALCULATORS\s*=\s*8/);
 });
 
-test('calculator cards use manual-only inputs and locking', () => {
+test('calculator cards use independent inputs and locking', () => {
   assert.doesNotMatch(app, /sourceA\$\{n\}/);
   assert.doesNotMatch(app, /sourceB\$\{n\}/);
   assert.match(app, /lock\$\{n\}/);
@@ -34,7 +34,7 @@ test('rounding controls are removed and decimal entry is emphasized', () => {
 test('page loads separated calculator assets and responsive auto-fit cards', () => {
   assert.match(html, /href="feet-inches\.css\?v=20261125"/);
   assert.match(html, /<script src="feet-inches-core\.js\?v=20261125"><\/script>/);
-  assert.match(html, /<script src="feet-inches-app\.js\?v=20261125"><\/script>/);
+  assert.match(html, /<script src="feet-inches-app\.js\?v=\d+"><\/script>/);
   assert.match(css, /auto-fit/);
 });
 

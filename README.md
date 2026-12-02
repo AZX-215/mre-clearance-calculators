@@ -15,6 +15,8 @@ A lightweight, browser-based toolkit for utility design and make-ready engineeri
 
 ## Calculator features
 
+Click the arrow beside a number field, scroll the list, and click a value. You can also type directly into the field for exact values. In Delta’s ruling-span helper, each selection adds another span to the list.
+
 ### Delta Clearance
 
 - Compare one to three independent calculators.

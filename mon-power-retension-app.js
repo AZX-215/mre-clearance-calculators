@@ -106,13 +106,16 @@
         input.min = "0";
         input.step = "1";
         if (unit === "inches") input.max = "11";
+        input.dataset.numberPicker = unit === "feet" ? "height" : "whole-inches";
         input.id = mode + "-" + name + "-" + unit;
         input.name = name + "-" + unit;
         input.setAttribute("aria-label", labels[name] + " (" + unit + ")");
         input.inputMode = "numeric";
         input.placeholder = "0";
-        label.append(input);
-        fields.append(label);
+        label.htmlFor = input.id;
+        const field = document.createElement("div");
+        field.append(label, input);
+        fields.append(field);
       });
       group.append(fields);
     });

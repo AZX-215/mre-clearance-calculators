@@ -25,8 +25,8 @@
 
   function measurement(n, title, prefix, feetField, inchesField) {
     return `<fieldset><legend>${title}</legend><div class="pair">
-      <div><label for="${prefix}Feet${n}">Feet (\u2032)</label><input id="${prefix}Feet${n}" data-field="${feetField}" type="text" inputmode="numeric" maxlength="24" autocomplete="off" /></div>
-      <div><label for="${prefix}Inches${n}">Inches (\u2033)</label><input id="${prefix}Inches${n}" data-field="${inchesField}" type="text" inputmode="decimal" maxlength="24" autocomplete="off" /></div>
+      <div><label for="${prefix}Feet${n}">Feet (\u2032)</label><input id="${prefix}Feet${n}" data-field="${feetField}" data-number-picker="height" type="text" inputmode="numeric" maxlength="24" autocomplete="off" /></div>
+      <div><label for="${prefix}Inches${n}">Inches (\u2033)</label><input id="${prefix}Inches${n}" data-field="${inchesField}" data-number-picker="inches" type="text" inputmode="decimal" maxlength="24" autocomplete="off" /></div>
     </div></fieldset>`;
   }
 
@@ -44,7 +44,7 @@
         <div class="method-inputs" data-section="no-comms">
           ${measurement(n, 'SCID A proposed comm height', 'a', 'feetA', 'inchesA')}
           ${measurement(n, 'SCID B proposed comm height', 'b', 'feetB', 'inchesB')}
-          <div class="field"><label for="spanLength${n}">Span length (\u2032)</label><input id="spanLength${n}" data-field="span" type="text" inputmode="decimal" maxlength="24" autocomplete="off" aria-describedby="spanHint${n}" /><p class="hint" id="spanHint${n}">Fractional feet round up.</p></div>
+          <div class="field"><label for="spanLength${n}">Span length (\u2032)</label><input id="spanLength${n}" data-field="span" data-number-picker="span" type="text" inputmode="decimal" maxlength="24" autocomplete="off" aria-describedby="spanHint${n}" /><p class="hint" id="spanHint${n}">Fractional feet round up.</p></div>
           <p class="hint">0.5% sag below 300\u2032; 1% at 300\u2032 and above. Neutral sag and elevation are not included.</p>
         </div>
         <div class="method-inputs" data-section="existing-comms" hidden>

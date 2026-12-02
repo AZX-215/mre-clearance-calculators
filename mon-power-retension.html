@@ -6,7 +6,8 @@
   <meta name="color-scheme" content="light">
   <title>Mon Power Re-sagging | Re-tensioning Calculator</title>
   <link rel="stylesheet" href="suite.css?v=20261125-2">
-  <link rel="stylesheet" href="mon-power-retension.css?v=20261202-6">
+  <link rel="stylesheet" href="mon-power-retension.css?v=20261202-picker">
+  <link rel="stylesheet" href="number-picker.css?v=20261202">
 </head>
 <body class="tool mon">
 <main class="wrap assessment">
@@ -29,7 +30,7 @@
           <option value="">Select type</option>
         </select>
         <label for="comm-span-length">Span length</label>
-        <input id="comm-span-length" name="span-length" type="number" min="0" step="any" inputmode="decimal" required>
+        <input id="comm-span-length" name="span-length" data-number-picker="span" type="number" min="0" step="any" inputmode="decimal" required>
         <label for="comm-tension-mode">Katapult tension case</label>
         <select id="comm-tension-mode" name="tension-mode">
           <option value="full">Full</option>
@@ -70,7 +71,7 @@
           <option value="">Select wire type</option>
         </select>
         <label for="power-span-length">Span length</label>
-        <input id="power-span-length" name="span-length" type="number" min="0" step="any" inputmode="decimal" required>
+        <input id="power-span-length" name="span-length" data-number-picker="span" type="number" min="0" step="any" inputmode="decimal" required>
         <label for="power-ruling-span">FirstEnergy ruling-span section</label>
         <select id="power-ruling-span" name="ruling-span">
           <option value="">Use the nearest printed span row</option>
@@ -123,6 +124,7 @@
 <script src="mon-power-sag-data.js?v=20261201-11"></script>
 <script src="mon-power-comm-data.js?v=20261201-11"></script>
 <script src="mon-power-retension-core.js?v=20261202-6"></script>
-<script src="mon-power-retension-app.js?v=20261202-6"></script>
+<script src="mon-power-retension-app.js?v=20261202-picker"></script>
+<script src="number-picker.js?v=20261202"></script>
 </body>
 </html>

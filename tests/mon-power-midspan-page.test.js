@@ -17,7 +17,7 @@ test('page requests matched versioned local assets to avoid mixing old scripts w
   const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map((match) => new URL(match[1], 'https://example.test/'));
   const stylesheet = new URL(html.match(/<link rel="stylesheet" href="([^"]+)"/)[1], 'https://example.test/');
   const assets = [...scripts, stylesheet];
-  assert.equal(scripts.length, 2);
+  assert.equal(scripts.length, 3);
   const version = scripts[0].searchParams.get('v');
   assert.ok(version, 'Scripts need a release version so browsers fetch the current implementation.');
   for (const asset of assets) {

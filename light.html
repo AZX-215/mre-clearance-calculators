@@ -92,6 +92,7 @@
     .divider { height:1px; background: var(--border); margin: 14px 0; }
   </style>
 <link rel="stylesheet" href="suite.css?v=20261125-2">
+<link rel="stylesheet" href="number-picker.css?v=20261202">
 </head>
 <body class="tool delta">
   <div class="wrap">
@@ -122,7 +123,7 @@
         <div class="row">
           <div class="col-8">
             <label for="rsInput">Enter spans in feet. Separate with commas, spaces, or new lines.</label>
-            <textarea id="rsInput" placeholder="Example: 357, 329, 266, 310"></textarea>
+            <textarea id="rsInput" data-number-picker="span" placeholder="Example: 357, 329, 266, 310"></textarea>
           </div>
           <div class="col-4">
             <label>&nbsp;</label>
@@ -269,12 +270,12 @@ function calcCardHtml(id, title, defaultConductor, defaultSpan, defaultTable) {
         <select data-role="conductor">${buildOptions(defaultConductor)}</select>
       </div>
       <div class="col-6">
-        <label>Actual span length to pole, ft</label>
-        <input data-role="span" inputmode="decimal" type="number" step="0.1" min="0" value="${defaultSpan}">
+        <label for="${id}-span">Actual span length to pole, ft</label>
+        <input id="${id}-span" data-role="span" data-number-picker="span" inputmode="decimal" type="number" step="0.1" min="0" value="${defaultSpan}">
       </div>
       <div class="col-6">
-        <label>Ruling span, ft</label>
-        <input data-role="ruling" inputmode="decimal" type="number" step="0.1" min="0" placeholder="Optional; use helper or type it">
+        <label for="${id}-ruling">Ruling span, ft</label>
+        <input id="${id}-ruling" data-role="ruling" data-number-picker="span" inputmode="decimal" type="number" step="0.1" min="0" placeholder="Optional; use helper or type it">
       </div>
       <div class="col-7">
         <label>Ruling-span table</label>
@@ -432,5 +433,6 @@ byId('sampleRs').addEventListener('click', () => { byId('rsInput').value = '357,
 byId('clearRs').addEventListener('click', () => { byId('rsInput').value = ''; updateRulingSpan(); });
 byId('sendToBoth').addEventListener('click', sendHelperToBoth);
 </script>
+<script src="number-picker.js?v=20261202"></script>
 </body>
 </html>

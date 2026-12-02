@@ -22,11 +22,11 @@
             <div class="field-pair" id="manualA${n}">
               <div>
                 <label for="feetA${n}">Feet</label>
-                <input id="feetA${n}" inputmode="decimal" placeholder="0" autocomplete="off" />
+                <input id="feetA${n}" data-number-picker="decimal-feet" inputmode="decimal" placeholder="0" autocomplete="off" />
               </div>
               <div>
                 <label for="inchA${n}">Inches</label>
-                <input id="inchA${n}" inputmode="decimal" placeholder="0" autocomplete="off" />
+                <input id="inchA${n}" data-number-picker="decimal-inches" inputmode="decimal" placeholder="0" autocomplete="off" />
               </div>
             </div>
           </section>
@@ -47,17 +47,17 @@
             <div class="field-pair" id="manualB${n}">
               <div>
                 <label for="feetB${n}">Feet</label>
-                <input id="feetB${n}" inputmode="decimal" placeholder="0" autocomplete="off" />
+                <input id="feetB${n}" data-number-picker="decimal-feet" inputmode="decimal" placeholder="0" autocomplete="off" />
               </div>
               <div>
                 <label for="inchB${n}">Inches</label>
-                <input id="inchB${n}" inputmode="decimal" placeholder="0" autocomplete="off" />
+                <input id="inchB${n}" data-number-picker="decimal-inches" inputmode="decimal" placeholder="0" autocomplete="off" />
               </div>
             </div>
             <div class="single-field hidden" id="factorWrap${n}">
               <div>
                 <label for="factor${n}">Factor</label>
-                <input id="factor${n}" inputmode="decimal" placeholder="Example: 1.5" autocomplete="off" />
+                <input id="factor${n}" data-number-picker="factor" inputmode="decimal" placeholder="Example: 1.5" autocomplete="off" />
               </div>
             </div>
           </section>
