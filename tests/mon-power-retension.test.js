@@ -142,37 +142,35 @@ test("communication model classifications are individual, complete and unique", 
   for (const type of ["fiber","telco","catv"]) assert.equal(core.migrateType("communications", {type}), "");
   assert.equal(core.reference("communications", "telecom-3.000").wire, "TELECOM - 3.000 (7/0)");
 });
-test("communication model uses comparable baselines, interpolates within range, and flags conflicts", () => {
-  const properties = { temperature: 60, ice: 0, wind: 0, conductor_constant: 0 };
-  const wire = {
-    wire_spec: "FIBER - 0.500 (7/0)", weight: 1, diameter: 0.5,
-    tension_tables: {
-      full: { _baseline: { properties, tensions: { 10: 5, 30: 15 } } },
-      slack: { _baseline: { properties, tensions: { 10: 3, 30: 6 } } }
+test("built-in model baselines cover all communication wires and interpolate only within range", () => {
+  for (const { type } of Object.values(core.commGroups).flat()) {
+    for (const mode of ["full", "slack"]) {
+      const result = core.commSag(type, mode, 150, 0);
+      assert.equal(result.status, "ok", type + " " + mode);
+      assert.ok(result.sag > 0);
     }
-  };
-  const wrap = (...records) => ({ models: { pole_loading: { specs: { wire_specs: records } } } });
-  const model = core.readCommModel(wrap(wire, structuredClone(wire), { ...wire, tension_tables: {} }));
-  const sag = core.commSag(model, "fiber-0.500", "full", 20, 0);
-  assert.ok(Math.abs(sag.sag - 120 * (Math.cosh(1) - 1)) < 1e-9);
-  assert.match(sag.basis, /10–30 ft model rows \(interpolated\)/);
-  const unequal = core.commSag(model, "fiber-0.500", "full", 20, 240 * Math.sinh(1) ** 2);
-  assert.ok(Math.abs(unequal.sag - sag.sag * Math.cosh(1)) < 1e-9);
-  assert.ok(core.commSag(model, "fiber-0.500", "slack", 20, 0).sag > sag.sag);
-  assert.match(core.commSag(model, "fiber-0.500", "full", 10, 0).basis, /10 ft model row$/);
-  assert.equal(core.commSag(model, "fiber-0.500", "full", 31, 0).status, "off-model");
-  assert.equal(core.commSag(model, "fiber-0.500", "full", 8, 0).status, "off-model");
-  assert.equal(core.commSag(model, "adss-0.25", "full", 20, 0).status, "no-baseline");
-  const conflict = core.readCommModel(wrap(wire, { ...wire, weight: 2 }));
-  assert.equal(core.commSag(conflict, "fiber-0.500", "full", 20, 0).status, "ambiguous-model");
-  assert.throws(() => core.readCommModel({}), /Wire Specs/);
-  const heavyOnly = { ...wire, tension_tables: { full: { _baseline: { properties: { ...properties, ice: 0.5 } } } } };
-  assert.throws(() => core.readCommModel(wrap(heavyOnly)), /60°F baseline/);
+  }
+  // The model lists 125 and 188 lbf at 100 and 125 ft for this wire and case.
+  const weight = 0.259;
+  const a = (125 + (188 - 125) * 10 / 25) / weight;
+  const result = core.commSag("fiber-0.500", "full", 110, 0);
+  assert.ok(Math.abs(result.sag - 12 * a * (Math.cosh(110 / (2 * a)) - 1)) < 1e-9);
+  assert.match(result.basis, /100–125 ft model rows \(interpolated\).*DJSA-72/);
+  assert.equal(core.format(core.commSag("fiber-0.500", "full", 100, 0).sag), "2′ 7.1″");
+  assert.equal(core.format(core.commSag("fiber-0.500", "slack", 100, 0).sag), "8′ 7.2″");
+  const unequal = core.commSag("fiber-0.500", "full", 110, 36);
+  const sagRatio = Math.hypot(1, 3 / (2 * a * Math.sinh(110 / (2 * a))));
+  assert.ok(Math.abs(unequal.sag - result.sag * sagRatio) < 1e-9);
+  assert.equal(core.commSag("fiber-0.500", "full", 50_000, 0).status, "off-model");
+  assert.equal(core.commSag("fiber-0.500", "full", 10, 0).status, "off-model");
+  assert.equal(core.commSag("other", "full", 100, 0).status, "no-baseline");
 });
 test("both calculators require span length and measured midpoint instead of proposed clearance", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "mon-power-retension.html"), "utf8");
   assert.equal((html.match(/name="span-length"[^>]*required/g) || []).length, 2);
   assert.equal((html.match(/data-measure="midpoint"/g) || []).length, 2);
+  assert.equal((html.match(/>Span length<\/label>/g) || []).length, 2);
+  assert.doesNotMatch(html, /type="file"/);
   assert.doesNotMatch(html, /data-measure="proposed"/);
   assert.doesNotMatch(html, /<option value="catv"/);
 });

@@ -6,9 +6,7 @@
 .mode-tabs button[aria-selected="true"]:hover { background: var(--brand); }
 .mode-panel h2 { margin: 0 0 18px; }
 .assessment-guidance { margin: -6px 0 18px; color: var(--suite-muted); }
-.model-input { margin: 0 0 18px; }
-.model-input label { margin-bottom: 5px; }
-.model-input p, .result-basis { margin: 5px 0 0; color: var(--suite-muted); font-size: 13px; overflow-wrap: anywhere; }
+.result-basis { margin: 5px 0 0; color: var(--suite-muted); font-size: 13px; overflow-wrap: anywhere; }
 .assessment-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
 .assessment-form { display: grid; gap: 10px; }
 .assessment-form label { margin: 0; }

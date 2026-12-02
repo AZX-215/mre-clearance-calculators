@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>Mon Power Re-sagging &amp; Re-tensioning Calculator</title>
   <link rel="stylesheet" href="suite.css?v=20261125-2">
-  <link rel="stylesheet" href="mon-power-retension.css?v=20261201-10">
+  <link rel="stylesheet" href="mon-power-retension.css?v=20261201-11">
 </head>
 <body class="tool mon">
 <main class="wrap assessment">
@@ -21,19 +21,14 @@
   </div>
   <section class="card mode-panel" id="communications-panel" role="tabpanel" aria-labelledby="communications-tab" data-mode="communications">
     <h2>Communication re-tensioning</h2>
-    <p class="assessment-guidance">Use the same elevation datum for both attachments and the measured wire height halfway along the span.</p>
-    <div class="model-input">
-      <label for="comm-model">Katapult Mon Power Model JSON</label>
-      <input id="comm-model" type="file" accept=".json,application/json">
-      <p id="model-status" aria-live="polite">The file stays in this browser tab.</p>
-    </div>
+    <p class="assessment-guidance">Enter the span in feet. Use the same elevation datum for both attachments and the measured wire height halfway along the span.</p>
     <div class="assessment-grid">
       <form class="assessment-form">
         <label for="comm-type">Wire type</label>
         <select id="comm-type" name="type">
           <option value="">Select type</option>
         </select>
-        <label for="comm-span-length">Horizontal span length (ft)</label>
+        <label for="comm-span-length">Span length</label>
         <input id="comm-span-length" name="span-length" type="number" min="0" step="any" inputmode="decimal" required>
         <label for="comm-tension-mode">Katapult tension case</label>
         <select id="comm-tension-mode" name="tension-mode">
@@ -67,7 +62,7 @@
   </section>
   <section class="card mode-panel" id="power-panel" role="tabpanel" aria-labelledby="power-tab" data-mode="power" hidden>
     <h2>Power conductor re-sagging</h2>
-    <p class="assessment-guidance">Use the same elevation datum for both attachments and the measured wire height halfway along the span. The reference is the chart’s 32°F final sag.</p>
+    <p class="assessment-guidance">Enter the span in feet. Use the same elevation datum for both attachments and the measured wire height halfway along the span. The reference is the chart’s 32°F final sag.</p>
     <div class="assessment-grid">
       <form class="assessment-form">
         <label for="power-type">Wire type</label>
@@ -78,7 +73,7 @@
           <label for="power-chart-id">Installed multiplex assembly</label>
           <select id="power-chart-id" name="chart-id"></select>
         </div>
-        <label for="power-span-length">Horizontal span length (ft)</label>
+        <label for="power-span-length">Span length</label>
         <input id="power-span-length" name="span-length" type="number" min="0" step="any" inputmode="decimal" required>
         <label for="power-ruling-span">FirstEnergy ruling-span section</label>
         <select id="power-ruling-span" name="ruling-span">
@@ -125,8 +120,9 @@
     </div>
   </figure>
 </template>
-<script src="mon-power-sag-data.js?v=20261201-10"></script>
-<script src="mon-power-retension-core.js?v=20261201-10"></script>
-<script src="mon-power-retension-app.js?v=20261201-10"></script>
+<script src="mon-power-sag-data.js?v=20261201-11"></script>
+<script src="mon-power-comm-data.js?v=20261201-11"></script>
+<script src="mon-power-retension-core.js?v=20261201-11"></script>
+<script src="mon-power-retension-app.js?v=20261201-11"></script>
 </body>
 </html>

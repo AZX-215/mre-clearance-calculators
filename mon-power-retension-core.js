@@ -1,7 +1,8 @@
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./mon-power-sag-data.js"));
-  else root.MonPowerAssessment = factory(root.MonPowerSagRows);
-})(globalThis, function (sagRows) {
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory(require("./mon-power-sag-data.js"), require("./mon-power-comm-data.js"));
+  } else root.MonPowerAssessment = factory(root.MonPowerSagRows, root.MonPowerCommBaselines);
+})(globalThis, function (sagRows, commBaselines) {
   "use strict";
   function inches(feet, remainder) {
     if (feet === "" && remainder === "") return null;
@@ -123,42 +124,11 @@
     return { status: note ? "shaded" : "ok", basis, sag };
   }
 
-  function readCommModel(model) {
-    const wires = model?.models?.pole_loading?.specs?.wire_specs;
-    if (!wires || typeof wires !== "object") throw new Error("Select a Katapult model export with Wire Specs.");
-    const labels = new Set(Object.values(commTypes));
-    const result = {};
-    for (const wire of Object.values(wires)) {
-      if (!wire || !labels.has(wire.wire_spec)) continue;
-      // The supplied manual heavy-load records lack the baseline conditions used here.
-      for (const mode of ["full", "slack"]) {
-        const baseline = wire.tension_tables?.[mode]?._baseline;
-        if (!baseline || !(Number.isFinite(wire.weight) && wire.weight > 0)) continue;
-        const { temperature, ice, wind, conductor_constant: constant } = baseline.properties || {};
-        if (temperature !== 60 || ice !== 0 || wind !== 0 || constant !== 0) continue;
-        const rows = Object.entries(baseline.tensions || {}).map(([length, tension]) => [Number(length), tension])
-          .sort(([a], [b]) => a - b);
-        if (!rows.length || rows.some(([length, tension], i) => !Number.isFinite(length) ||
-          length <= 0 || length === rows[i - 1]?.[0] || !Number.isFinite(tension) || tension <= 0)) continue;
-        const components = Object.values(wire.bundled_components || {}).map(part => (
-          [part?.name, part?.weight, part?.diameter]
-        )).sort();
-        const spec = { weight: wire.weight, diameter: wire.diameter, components, rows };
-        const key = wire.wire_spec;
-        result[key] ||= {};
-        result[key][mode] ||= new Map();
-        result[key][mode].set(JSON.stringify(spec), spec);
-      }
-    }
-    if (!Object.keys(result).length) throw new Error("No matching Communications wires with a 60°F baseline were found.");
-    return result;
-  }
-
-  function commSag(model, type, mode, span, attachmentDifference) {
-    const specs = model?.[commTypes[type]]?.[mode];
-    if (!specs?.size) return { status: "no-baseline" };
-    if (specs.size !== 1) return { status: "ambiguous-model" };
-    const { rows, weight, components } = specs.values().next().value;
+  function commSag(type, mode, span, attachmentDifference) {
+    const spec = commBaselines?.[type];
+    if (!spec || (mode !== "full" && mode !== "slack")) return { status: "no-baseline" };
+    const { weight, bundle } = spec;
+    const rows = spec[mode];
     const index = rows.findIndex(([length]) => length >= span);
     if (index === -1 || (index === 0 && rows[0][0] !== span)) return { status: "off-model" };
     const [upper, upperTension] = rows[index];
@@ -171,7 +141,6 @@
     const slope = attachmentDifference / 12 / (2 * a * Math.sinh(halfSpan));
     const sag = 24 * a * Math.hypot(1, slope) * Math.sinh(halfSpan / 2) ** 2;
     if (!Number.isFinite(sag)) return { status: "off-model" };
-    const bundle = components.map(([name]) => name).filter(Boolean).join(", ");
     const row = exact ? upper + " ft model row" : lower + "–" + upper + " ft model rows (interpolated)";
     return { status: "ok", sag, basis: (mode === "full" ? "Full" : "Slack") +
       " · 60°F, no wind or ice · " + row + (bundle ? " · " + bundle : "") };
@@ -186,5 +155,5 @@
     if (!Number.isFinite(referenceSag)) return { average, existingSag };
     return { average, existingSag, referenceSag, finalHeight: average - referenceSag, excess: existingSag - referenceSag };
   }
-  return { inches, format, powerGroups, commGroups, warning, inputState, reference, migrateType, powerSag, readCommModel, commSag, midpoint };
+  return { inches, format, powerGroups, commGroups, warning, inputState, reference, migrateType, powerSag, commSag, midpoint };
 });

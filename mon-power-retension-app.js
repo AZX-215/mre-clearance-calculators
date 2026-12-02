@@ -28,7 +28,6 @@
     "choose-ruling": "This span appears in two sections. Select the applicable ruling span.",
     "off-table": "No exact printed row for this span and section. Consult the original chart.",
     "no-baseline": "No comparable 60°F baseline for this wire and tension case.",
-    "ambiguous-model": "This wire has conflicting baseline configurations. Confirm the installed configuration.",
     "off-model": "This span is outside the selected model table."
   };
   function activate(index, focus) {
@@ -59,8 +58,6 @@
     const summary = panel.querySelector(".result-summary");
     const basis = panel.querySelector(".result-basis");
     const warning = panel.querySelector(".warning");
-    const modelInput = panel.querySelector("#comm-model");
-    let model;
     {
       const groups = mode === "power" ? core.powerGroups : core.commGroups;
       for (const [label, wires] of Object.entries(groups)) {
@@ -168,13 +165,10 @@
         summary.textContent = "Enter a positive span length and all three heights in whole feet and inches.";
       } else if (!core.midpoint(...heights)) {
         summary.textContent = "Check the geometry. The measured midpoint cannot be above the average attachment height.";
-      } else if (mode === "communications" && !model) {
-        results = core.midpoint(...heights);
-        summary.textContent = "Load the Katapult Mon Power Model to estimate reference sag.";
       } else {
         lookup = mode === "power"
           ? core.powerSag(type.value, span, chartPicker.value, form.elements["ruling-span"].value)
-          : core.commSag(model, type.value, form.elements["tension-mode"].value, span, heights[1] - heights[0]);
+          : core.commSag(type.value, form.elements["tension-mode"].value, span, heights[1] - heights[0]);
         results = core.midpoint(...heights, lookup.sag);
         summary.textContent = describe(lookup, results);
       }
@@ -188,24 +182,6 @@
         .filter(element => element.name && element.type !== "checkbox").map(element => [element.name, element.value]));
       persist();
     }
-    modelInput?.addEventListener("change", async () => {
-      const file = modelInput.files[0];
-      const status = panel.querySelector("#model-status");
-      model = undefined;
-      status.textContent = file ? "Reading model…" : "The file stays in this browser tab.";
-      render();
-      if (!file) return;
-      try {
-        const raw = await file.text();
-        if (modelInput.files[0] !== file) return;
-        model = core.readCommModel(JSON.parse(raw.replace(/^\uFEFF/, "")));
-        status.textContent = "Model loaded. Baseline data stays in this browser tab.";
-      } catch (error) {
-        if (modelInput.files[0] !== file) return;
-        status.textContent = error instanceof SyntaxError ? "The selected file is not valid JSON." : error.message;
-      }
-      render();
-    });
     form.addEventListener("input", render);
     form.addEventListener("change", render);
     form.addEventListener("submit", event => event.preventDefault());
