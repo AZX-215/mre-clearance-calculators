@@ -190,7 +190,7 @@
       if (midspan) {
         const isProposal = summary.dataset.state === "candidate";
         midspan.classList.toggle("is-proposed", isProposal);
-        midspan.querySelector(".k").textContent = isProposal ? "Proposed midspan in Katapult" : "Midspan height estimate";
+        midspan.querySelector(".k").textContent = isProposal ? "Estimated max re-tensioned midspan height" : "Midspan height estimate";
         midspan.querySelector(".ice-note").hidden = !Number.isFinite(results?.finalHeight);
       }
       basis.textContent = lookup?.basis || "";
