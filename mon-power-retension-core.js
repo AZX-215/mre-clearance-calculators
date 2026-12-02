@@ -41,9 +41,38 @@
     { type: "4-0-quadruplex", wire: "4/0 Quadruplex with 4/0 ACSR neutral", id: "04-638", title: "4/0 Quadruplex with 4/0 ACSR Neutral Sag Tables" }
   ];
   const assemblies = Object.fromEntries(multiplex.map(chart => [chart.type, chart]));
+  const formerAssemblyChoices = {
+    "neutral-6-acsr": "6-duplex",
+    "neutral-4-aaac": "4-triplex",
+    "neutral-2-0-acsr": "4-0-triplex",
+    "neutral-4-0-acsr": "4-0-quadruplex"
+  };
+  const neutralCatalog = [
+    ["4-copperweld", "COPPERWELD #4 (1/2)"],
+    ["6-copperweld", "COPPERWELD #6 (1/2)"],
+    ["6-cu", "CU #6 (1/0)"],
+    ["2-cu", "CU #2 (7/0)"],
+    ["1-cu", "CU #1 (7/0)"],
+    ["1-0-cu", "CU 1/0 (7/0)"],
+    ["4-acsr", 'ACSR #4 "SWAN" (6/1)'],
+    ["2-acsr", 'ACSR #2 "SPARATE" (7/1)'],
+    ["1-0-acsr", 'ACSR 1/0 "RAVEN" (6/1)'],
+    ["3-0-acsr", 'ACSR 3/0 "PIGEON" (6/1)'],
+    ["336-4-acsr", 'ACSR 336.4 "MERLIN" (18/1)'],
+    ["477-acsr", 'ACSR 477 "PELICAN" (18/1)'],
+    ["2-aaac", 'AAAC #2 "AMES" (7/0)'],
+    ["3-0-aaac", 'AAAC 3/0 "AMHERST" (7/0)'],
+    ["336-4-aac", 'AAC 336.4 "TULIP" (19/0)'],
+    ["397-5-aac", 'AAC 397.5 "CANNA" (19/0)'],
+    ["556-5-aac", 'AAC 556.5 "DAHLIA" (19/0)'],
+    ["636-aac", 'AAC 636 "ORCHID" (37/0)'],
+    ["795-aac", 'AAC 795 "ABUTUS" (37/0)']
+  ];
   const exclusion = "The West Virginia MRE procedure excludes this conductor category from re-sagging.";
   const assemblySource = "FirstEnergy Construction Standards, multiplex assembly sag tables";
   const bareSource = "FirstEnergy Construction Standards, standalone bare-conductor sag tables";
+  const neutralSource = "Katapult Mon Power Model, Wire Specs";
+  const missingNeutralChart = "No verified FirstEnergy 32°F final-sag chart for this standalone neutral.";
   const powerGroups = {
     "Multiplex secondary": multiplex.map(chart => ({
       type: chart.type, wire: chart.wire, charts: [chart], source: assemblySource,
@@ -57,20 +86,17 @@
       { type: "primary", wire: "Primary (wire unknown)", source: procedure,
         note: "Identify the installed conductor to find its chart.", excluded: true }
     ],
-    "Neutral — standalone bare": bare.filter(chart => chart.bareNeutral).map(chart => ({
-      type: "neutral-" + chart.type, wire: chart.wire, charts: [chart], source: bareSource,
-      note: "The sheet includes a bare-neutral note. Verify the installed wire and applicable notes."
-    })),
-    "Neutral — multiplex members": [
-      ["neutral-6-acsr", "#6 ACSR in #6 duplex", "6-duplex"],
-      ["neutral-4-aaac", "#4 AAAC in #4 triplex", "4-triplex"],
-      ["neutral-1-0-acsr-assembly", "1/0 ACSR in 1/0 triplex or quadruplex", "1-0-triplex", "1-0-quadruplex"],
-      ["neutral-2-0-acsr", "2/0 ACSR in 4/0 triplex", "4-0-triplex"],
-      ["neutral-4-0-acsr", "4/0 ACSR in 4/0 quadruplex", "4-0-quadruplex"]
-    ].map(([type, wire, ...assemblyTypes]) => ({
-      type, wire, charts: assemblyTypes.map(assembly => assemblies[assembly]), source: assemblySource,
-      note: "These are complete multiplex assembly references. Use a standalone bare-conductor standard for a separate neutral."
-    })),
+    "Neutral — standalone bare": neutralCatalog.map(([type, wire]) => {
+      const chart = bare.find(sheet => sheet.type === type && sheet.bareNeutral);
+      return {
+        type: "neutral-" + type,
+        wire,
+        charts: chart ? [chart] : [],
+        source: chart ? neutralSource + " · " + bareSource : neutralSource,
+        note: chart ? "The sheet includes a bare-neutral note. Verify the installed wire and applicable notes."
+          : "Verify that this wire is the installed standalone neutral. " + missingNeutralChart
+      };
+    }),
     "Open-wire secondary (excluded)": [
       { type: "open-secondary", wire: "Open-wire secondary", source: procedure,
         note: "Excluded from re-sagging. CS 04-600 through CS 04-638 contain no dedicated open-wire secondary chart.", excluded: true }
@@ -105,14 +131,22 @@
   }
   function migrateType(mode, data = {}) {
     if (!data || typeof data !== "object") return "";
-    if (mode === "power" && data.type === "multiplex") return Object.hasOwn(assemblies, data.wire) ? data.wire : "";
+    if (mode === "power") {
+      if (data.type === "multiplex") return Object.hasOwn(assemblies, data.wire) ? data.wire : "";
+      if (Object.hasOwn(formerAssemblyChoices, data.type)) return formerAssemblyChoices[data.type];
+      if (data.type === "neutral-1-0-acsr-assembly") {
+        if (data["chart-id"] === "04-626") return "1-0-triplex";
+        if (data["chart-id"] === "04-636") return "1-0-quadruplex";
+        return "";
+      }
+    }
     return reference(mode, data.type) ? data.type : "";
   }
-  function powerSag(type, span, chartId, ruling) {
+  function powerSag(type, span, ruling) {
     const wire = reference("power", type);
     if (!wire || wire.excluded) return { status: "excluded" };
-    const chart = wire.charts.length === 1 ? wire.charts[0] : wire.charts.find(sheet => sheet.id === chartId);
-    if (!chart) return { status: "choose-chart" };
+    const chart = wire.charts[0];
+    if (!chart) return { status: "no-chart", message: missingNeutralChart };
     const sections = sagRows[chart.id];
     const matches = Object.entries(sections).filter(([section, rows]) => (!ruling || section === ruling) && Object.hasOwn(rows, span));
     if (matches.length > 1) return { status: "choose-ruling" };

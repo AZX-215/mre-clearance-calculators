@@ -32,14 +32,14 @@ test("power uses exact 32°F rows, identifies the source section, and flags sour
   assert.equal(core.powerSag("neutral-2-aaac", 150).sag, 26);
   assert.equal(core.powerSag("neutral-2-aaac", 150).status, "ok");
   assert.equal(core.powerSag("neutral-2-aaac", 151).status, "off-table");
-  assert.equal(core.powerSag("neutral-2-aaac", 150, "", "220").status, "off-table");
+  assert.equal(core.powerSag("neutral-2-aaac", 150, "220").status, "off-table");
   assert.equal(core.powerSag("4-triplex", 180).status, "choose-ruling");
-  assert.equal(core.powerSag("4-triplex", 180, "", "150").sag, 80);
-  assert.equal(core.powerSag("4-triplex", 180, "", "220").sag, 72);
+  assert.equal(core.powerSag("4-triplex", 180, "150").sag, 80);
+  assert.equal(core.powerSag("4-triplex", 180, "220").sag, 72);
   assert.equal(core.powerSag("4-triplex", 240).status, "ambiguous-cell");
   assert.equal(core.powerSag("6-duplex", 249).status, "ambiguous-cell");
-  assert.equal(core.powerSag("neutral-1-0-acsr-assembly", 150).status, "choose-chart");
-  assert.match(core.powerSag("neutral-1-0-acsr-assembly", 150, "04-636").basis, /04-636/);
+  assert.match(core.powerSag("1-0-triplex", 150).basis, /04-626/);
+  assert.match(core.powerSag("1-0-quadruplex", 150).basis, /04-636/);
   assert.equal(core.powerSag("primary-2-aaac", 150).status, "excluded");
   assert.equal(core.powerSag("open-secondary", 150).status, "excluded");
 });
@@ -83,11 +83,13 @@ test("every selector entry maps to the audited chart IDs and preserves exclusion
       "primary-636-aac": [606], "primary-795-aac": [609], primary: []
     },
     "Neutral — standalone bare": {
-      "neutral-4-acsr": [600], "neutral-2-aaac": [601], "neutral-1-0-acsr": [602]
-    },
-    "Neutral — multiplex members": {
-      "neutral-6-acsr": [622], "neutral-4-aaac": [624], "neutral-1-0-acsr-assembly": [626, 636],
-      "neutral-2-0-acsr": [628], "neutral-4-0-acsr": [638]
+      "neutral-4-copperweld": [], "neutral-6-copperweld": [],
+      "neutral-6-cu": [], "neutral-2-cu": [], "neutral-1-cu": [], "neutral-1-0-cu": [],
+      "neutral-4-acsr": [600], "neutral-2-acsr": [], "neutral-1-0-acsr": [602],
+      "neutral-3-0-acsr": [], "neutral-336-4-acsr": [], "neutral-477-acsr": [],
+      "neutral-2-aaac": [601], "neutral-3-0-aaac": [],
+      "neutral-336-4-aac": [], "neutral-397-5-aac": [], "neutral-556-5-aac": [],
+      "neutral-636-aac": [], "neutral-795-aac": []
     },
     "Open-wire secondary (excluded)": { "open-secondary": [] }
   };
@@ -107,9 +109,9 @@ test("standalone and assembly neutral references stay distinct and include the s
   const bare = core.reference("power", "neutral-2-aaac");
   assert.match(bare.source, /standalone bare-conductor/);
   assert.equal(bare.charts[0].title, "#2 (7 Str.) AAAC Bare Sag Tables");
-  const member = core.reference("power", "neutral-1-0-acsr-assembly");
-  assert.match(member.source, /multiplex assembly/);
-  assert.match(member.note, /complete multiplex assembly/);
+  const assembly = core.reference("power", "1-0-quadruplex");
+  assert.match(assembly.source, /multiplex assembly/);
+  assert.match(assembly.note, /complete assembly/);
   const charts = new Set(Object.values(core.powerGroups).flat().flatMap(wire => wire.charts || []));
   assert.equal(charts.size, 13);
   for (const chart of charts) {
@@ -121,12 +123,25 @@ test("standalone and assembly neutral references stay distinct and include the s
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1530, 1980]);
   }
 });
-test("saved unsupported neutral selections reset without selecting a different construction", () => {
-  for (const type of ["neutral", "neutral-336-4-aac", "neutral-477-acsr", "neutral-636-aac", "neutral-795-aac"]) {
-    assert.equal(core.reference("power", type), null);
-    assert.equal(core.inputState("power", type).measurementsEnabled, false);
-    assert.equal(core.migrateType("power", {type}), "");
+test("unmatched neutral specs only calculate measured sag and legacy assembly choices migrate to secondary", () => {
+  for (const type of ["neutral-6-copperweld", "neutral-6-cu", "neutral-3-0-acsr", "neutral-3-0-aaac", "neutral-336-4-aac"]) {
+    assert.equal(core.inputState("power", type).measurementsEnabled, true);
+    assert.equal(core.reference("power", type).charts.length, 0);
+    assert.equal(core.powerSag(type, 150).status, "no-chart");
+    assert.deepEqual(core.midpoint(360, 360, 324, core.powerSag(type, 150).sag), { average: 360, existingSag: 36 });
   }
+  const former = {
+    "neutral-6-acsr": "6-duplex", "neutral-4-aaac": "4-triplex",
+    "neutral-2-0-acsr": "4-0-triplex", "neutral-4-0-acsr": "4-0-quadruplex"
+  };
+  for (const [type, secondary] of Object.entries(former)) {
+    assert.equal(core.reference("power", type), null);
+    assert.equal(core.migrateType("power", { type }), secondary);
+  }
+  const type = "neutral-1-0-acsr-assembly";
+  assert.equal(core.migrateType("power", { type, "chart-id": "04-626" }), "1-0-triplex");
+  assert.equal(core.migrateType("power", { type, "chart-id": "04-636" }), "1-0-quadruplex");
+  assert.equal(core.migrateType("power", { type }), "");
 });
 
 test("communication model classifications are individual, complete and unique", () => {

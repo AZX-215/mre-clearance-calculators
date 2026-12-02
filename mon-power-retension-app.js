@@ -13,7 +13,7 @@
       const previous = JSON.parse(localStorage.getItem("mon-power-assessment-v1") || "{}") || {};
       for (const mode of ["communications", "power"]) {
         const data = previous[mode] || {};
-        saved[mode] = { type: core.migrateType(mode, data), "span-length": data["span-length"] };
+        saved[mode] = { type: data.type, wire: data.wire, "span-length": data["span-length"] };
       }
       saved.active = previous.active;
     }
@@ -24,7 +24,6 @@
     midpoint: "Measured wire height at span midpoint"
   };
   const messages = {
-    "choose-chart": "Select the installed multiplex assembly.",
     "choose-ruling": "This span appears in two sections. Select the applicable ruling span.",
     "off-table": "No exact printed row for this span and section. Consult the original chart.",
     "no-baseline": "No comparable 60°F baseline for this wire and tension case.",
@@ -52,7 +51,7 @@
     const mode = panel.dataset.mode;
     const form = panel.querySelector("form");
     const type = form.elements.type;
-    const chartPicker = form.elements["chart-id"];
+    const ruling = form.elements["ruling-span"];
     const reference = panel.querySelector(".wire-reference");
     const chartList = reference.querySelector(".chart-list");
     const summary = panel.querySelector(".result-summary");
@@ -104,12 +103,6 @@
       lastType = type.value;
       const source = core.reference(mode, type.value);
       const charts = source?.charts || [];
-      if (chartPicker) {
-        chartPicker.parentElement.hidden = charts.length < 2;
-        chartPicker.replaceChildren(new Option("Select assembly", ""),
-          ...charts.map(chart => new Option("CS " + chart.id + " — " + chart.wire, chart.id)));
-        if (saved[mode]?.type === type.value) chartPicker.value = saved[mode]["chart-id"] || "";
-      }
       reference.hidden = !source;
       if (!source) reference.open = false;
       reference.querySelectorAll("[data-reference]").forEach(element => {
@@ -138,14 +131,14 @@
       renderReference();
       const disabled = !state.measurementsEnabled;
       form.querySelectorAll("input, select:not([name=type])").forEach(input => { input.disabled = disabled; });
-      if (chartPicker?.parentElement.hidden) chartPicker.disabled = true;
+      if (ruling && !core.reference(mode, type.value)?.charts?.length) ruling.disabled = true;
       panel.classList.toggle("is-blocked", disabled);
       warning.hidden = !notice;
       warning.textContent = notice ? notice.text : "";
       const describe = (lookup, results) => {
         if (lookup.status === "ambiguous-cell") return "The source cell reads " + lookup.printed + ". Confirm the intended sag with FirstEnergy.";
         if (lookup.status === "shaded") return "Shaded chart cell. Consult regional Engineering Services before use.";
-        if (lookup.status !== "ok") return messages[lookup.status];
+        if (lookup.status !== "ok") return lookup.message || messages[lookup.status];
         if (mode === "communications" && !form.elements["baseline-match"].checked) {
           return "Model estimate only. Confirm matching field conditions to screen for excess sag.";
         }
@@ -167,7 +160,7 @@
         summary.textContent = "Check the geometry. The measured midpoint cannot be above the average attachment height.";
       } else {
         lookup = mode === "power"
-          ? core.powerSag(type.value, span, chartPicker.value, form.elements["ruling-span"].value)
+          ? core.powerSag(type.value, span, ruling.value)
           : core.commSag(type.value, form.elements["tension-mode"].value, span, heights[1] - heights[0]);
         results = core.midpoint(...heights, lookup.sag);
         summary.textContent = describe(lookup, results);

@@ -21,7 +21,9 @@ The audit used FirstEnergy's Section 4 index (CS 04-001), the separate standards
 | CS 04-636 | 1/0 Quadruplex with 1/0 ACSR Neutral Sag Tables | Multiplex secondary and 1/0 ACSR assembly member |
 | CS 04-638 | 4/0 Quadruplex with 4/0 ACSR Neutral Sag Tables | Multiplex secondary and 4/0 ACSR assembly member |
 
-CS 04-001 lists the seven bare charts under primary. The notes in CS 04-600, 04-601 and 04-602 also identify a bare-neutral application. Each reference still requires confirmation of the installed wire and applicable notes. A 1/0 ACSR multiplex neutral has two assembly references, CS 04-626 and 04-636. Both are shown with the assembly name in the title.
+CS 04-001 lists the seven bare charts under primary. The notes in CS 04-600, 04-601 and 04-602 also identify a bare-neutral application. Each reference still requires confirmation of the installed wire and applicable notes. Multiplex charts appear under their complete secondary assembly, including separate 1/0 Triplex and 1/0 Quadruplex entries.
+
+The standalone neutral list uses the 19 bare Copperweld, CU, ACSR, AAAC and AAC wire labels in the Katapult Mon Power Model. Select a catalog entry after identifying it as the installed standalone neutral. CS 08-020 and 08-020.2 identify #6 CU, #6A CWD, #4 ACSR, #2 AAAC, 1/0 ACSR and 3/0 ACSR as neutral categories for clearance checks. Those standards give clearance criteria. The calculator uses only a verified FirstEnergy 32°F final-sag sheet for reference sag and an estimated final height.
 
 ## West Virginia MRE procedure review
 
@@ -41,7 +43,7 @@ Enter the horizontal span length and the heights of the two attachments and the 
 ## Discrepancies and source limits
 
 - No dedicated open-wire secondary sag sheet or gauge-to-chart mapping is listed in this range. The excluded category remains visible with its procedure reference. No bare-conductor or multiplex chart is assigned to it.
-- The bare sheets for 336.4 AAC, 477 ACSR, 636 AAC and 795 AAC lack the bare-neutral application note present on CS 04-600–602. The earlier selector offered all four as standalone neutral chart matches. A saved selection for one of those four now requires wire reselection. Other saved measurements are retained. CS 04-430.5 shows a 336.4 AAC neutral in a different assembly, which supplies no standalone neutral sag chart in the audited range.
+- The bare sheets for 336.4 AAC, 477 ACSR, 636 AAC and 795 AAC lack the bare-neutral application note present on CS 04-600–602. These four catalog entries show measured sag only when selected as a standalone neutral. CS 04-430.5 also shows a 336.4 AAC neutral as a multiplex assembly member.
 - The procedure's heavy-conductor example names 336.4 ACSR. CS 04-604 covers 336.4 AAC. No 336.4 ACSR sag sheet appears in the audited range.
 - The heavy-loaded tension printed in a sag sheet can differ from the value in CS 04-610. For example, the 150-ft ruling-span heading for #2 AAAC shows 1127 lb in CS 04-601, while CS 04-610 lists 1230 lb in the NESC final tension column. Each reference keeps its own published values.
 - The CS 04-001 index spells the CS 04-626 code name “Nertina” while the sheet title block says “Neritina.” The selector identifies the assembly by size and neutral construction.
