@@ -40,7 +40,7 @@ A lightweight, browser-based toolkit for utility design and make-ready engineeri
 - **Existing comm below:** add 4 inches to the entered midspan height. This method does not apply a separate ice-load deduction.
 - See the [formula review](docs/mon-power-midspan.md).
 
-### Mon Power Re-sagging & Re-tensioning Calculator
+### Mon Power Re-sagging | Re-tensioning Calculator
 
 - Enter the horizontal span length, both attachment heights and the measured midpoint wire height on the same elevation datum. The calculator subtracts the reference sag from the average attachment height and screens for excess sag.
 - Communication wire options match the 23 distinct Mon Power Model labels (fiber optic, ADSS and telecom copper). CATV is classified under fiber optic for this project; legacy unsized selections require selecting a model wire size.
