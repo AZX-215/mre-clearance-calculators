@@ -148,12 +148,26 @@
     const chart = wire.charts[0];
     if (!chart) return { status: "no-chart", message: missingNeutralChart };
     const sections = sagRows[chart.id];
-    const matches = Object.entries(sections).filter(([section, rows]) => (!ruling || section === ruling) && Object.hasOwn(rows, span));
-    if (matches.length > 1) return { status: "choose-ruling" };
-    if (!matches.length) return { status: "off-table" };
+    const printedSpans = Object.values(sections).flatMap(rows => Object.keys(rows).map(Number)).sort((a, b) => a - b);
+    if (!Number.isFinite(span) || span < printedSpans[0] || span > printedSpans.at(-1)) return { status: "off-table" };
+    const upperIndex = printedSpans.findIndex(value => value >= span);
+    const upper = printedSpans[upperIndex];
+    const lower = printedSpans[upperIndex - 1];
+    const row = upperIndex > 0 && span - lower < upper - span ? lower : upper;
+    const rowLabel = row + " ft chart row";
+    const rowSections = Object.entries(sections).filter(([, rows]) => Object.hasOwn(rows, row));
+    const matches = ruling ? rowSections.filter(([section]) => section === ruling) : rowSections;
+    if (matches.length > 1) return {
+      status: "choose-ruling", message: "The " + rowLabel + " appears in two sections. Select the applicable ruling span."
+    };
+    if (!matches.length) {
+      const choices = rowSections.map(([section]) => section + " ft").join(" or ");
+      return { status: "wrong-ruling", message: "The nearest printed row is " + row + " ft. Select the " + choices + " ruling-span section." };
+    }
     const [section, rows] = matches[0];
-    const [sag, note] = rows[span];
-    const basis = "CS " + chart.id + " · " + section + " ft ruling span · 32°F final sag";
+    const [sag, note] = rows[row];
+    const spanBasis = row === span ? rowLabel : span + " ft entered → " + rowLabel;
+    const basis = "CS " + chart.id + " · " + section + " ft ruling span · 32°F final sag · " + spanBasis;
     if (sag === null) return { status: "ambiguous-cell", basis, printed: note };
     return { status: note ? "shaded" : "ok", basis, sag };
   }

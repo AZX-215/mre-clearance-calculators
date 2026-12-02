@@ -24,15 +24,14 @@ test("uses the attachment chord midpoint and retains a half-inch through the cal
   assert.equal(core.format(273.5), "22′ 9.5″");
   assert.equal(core.format(23.99), "2′ 0″");
 });
-test("power uses exact 32°F rows, identifies the source section, and flags source gaps", () => {
+test("power uses printed 32°F values, identifies the source section, and flags ambiguous cells", () => {
   const aaac = core.powerSag("neutral-2-aaac", 300);
   assert.equal(aaac.sag, 87);
   assert.equal(aaac.status, "shaded");
   assert.match(aaac.basis, /04-601.*310 ft.*32°F/);
   assert.equal(core.powerSag("neutral-2-aaac", 150).sag, 26);
   assert.equal(core.powerSag("neutral-2-aaac", 150).status, "ok");
-  assert.equal(core.powerSag("neutral-2-aaac", 151).status, "off-table");
-  assert.equal(core.powerSag("neutral-2-aaac", 150, "220").status, "off-table");
+  assert.equal(core.powerSag("neutral-2-aaac", 150, "220").status, "wrong-ruling");
   assert.equal(core.powerSag("4-triplex", 180).status, "choose-ruling");
   assert.equal(core.powerSag("4-triplex", 180, "150").sag, 80);
   assert.equal(core.powerSag("4-triplex", 180, "220").sag, 72);
@@ -42,6 +41,25 @@ test("power uses exact 32°F rows, identifies the source section, and flags sour
   assert.match(core.powerSag("1-0-quadruplex", 150).basis, /04-636/);
   assert.equal(core.powerSag("primary-2-aaac", 150).status, "excluded");
   assert.equal(core.powerSag("open-secondary", 150).status, "excluded");
+});
+test("Power rounds to the nearest printed row, uses the longer row on ties, and respects the chart range", () => {
+  const triplex = "1-0-triplex";
+  const cases = [[104.9, 100], [105, 110], [106, 110], [110, 110], [174.49, 170], [179, 179], [179.5, 180], [249.5, 250]];
+  for (const [span, row] of cases) {
+    const rounded = core.powerSag(triplex, span);
+    assert.equal(rounded.sag, core.powerSag(triplex, row).sag);
+    assert.ok(rounded.basis.endsWith(row + " ft chart row"));
+  }
+  assert.equal(core.powerSag(triplex, 106).sag, 17);
+  assert.match(core.powerSag(triplex, 106).basis, /150 ft ruling span.*106 ft entered → 110 ft chart row/);
+  assert.match(core.powerSag(triplex, 179.5).basis, /220 ft ruling span/);
+  assert.equal(core.powerSag(triplex, 106, "150").sag, 17);
+  assert.match(core.powerSag(triplex, 106, "220").message, /110 ft.*150 ft ruling-span section/);
+  assert.match(core.powerSag("4-triplex", 180.5).message, /180 ft chart row appears in two sections/);
+  assert.equal(core.powerSag("4-triplex", 180.5, "220").sag, 72);
+  assert.equal(core.powerSag("4-triplex", 239.8).status, "ambiguous-cell");
+  assert.equal(core.powerSag(triplex, 99.9).status, "off-table");
+  assert.equal(core.powerSag(triplex, 350.1).status, "off-table");
 });
 test("excluded power categories block assessment", () => {
   assert.equal(core.warning("power", "primary").blocked, true);

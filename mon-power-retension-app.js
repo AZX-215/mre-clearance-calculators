@@ -24,8 +24,7 @@
     midpoint: "Measured wire height at span midpoint"
   };
   const messages = {
-    "choose-ruling": "This span appears in two sections. Select the applicable ruling span.",
-    "off-table": "No exact printed row for this span and section. Consult the original chart.",
+    "off-table": "The span is outside the chart’s printed range. Consult the original chart.",
     "no-baseline": "No comparable 60°F baseline for this wire and tension case.",
     "off-model": "This span is outside the selected model table."
   };
