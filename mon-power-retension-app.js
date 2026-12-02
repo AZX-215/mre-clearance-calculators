@@ -21,7 +21,7 @@
   const labels = {
     "attachment-a": "Attachment height at pole A",
     "attachment-b": "Attachment height at pole B",
-    midpoint: "Measured wire height at span midpoint"
+    midpoint: "Midspan wire height"
   };
   const messages = {
     "off-table": "The span is outside the chart’s printed range. Consult the original chart.",
@@ -88,6 +88,12 @@
       const name = group.dataset.measure;
       const heading = document.createElement("label");
       heading.textContent = labels[name];
+      if (name !== "midpoint") {
+        const poleLetter = document.createElement("strong");
+        poleLetter.className = "pole-letter";
+        poleLetter.textContent = labels[name].slice(-1);
+        heading.replaceChildren(labels[name].slice(0, -1), poleLetter);
+      }
       heading.htmlFor = mode + "-" + name + "-feet";
       group.append(heading);
       const fields = document.createElement("div");

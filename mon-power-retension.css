@@ -7,9 +7,17 @@
 .mode-panel h2 { margin: 0 0 18px; }
 .assessment-guidance { margin: -6px 0 18px; color: var(--suite-muted); }
 .result-basis { margin: 5px 0 0; color: var(--suite-muted); font-size: 13px; overflow-wrap: anywhere; }
-.assessment-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
-.assessment-form { display: grid; gap: 10px; }
+.assessment-grid {
+  --wire-label-line: 20px;
+  --form-gap: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.assessment-form { display: grid; gap: var(--form-gap); }
 .assessment-form label { margin: 0; }
+.assessment-form > label:first-child { line-height: var(--wire-label-line); }
 .assessment-form select { width: 100%; }
 .assessment-form .field-confirmation { display: flex; align-items: start; gap: 7px; font-size: 13px; }
 .field-confirmation input { flex: none; accent-color: var(--brand-dark); }
@@ -18,6 +26,9 @@
 .mode-panel.is-blocked .assessment-results .stat .v { color: var(--suite-muted); }
 .assessment-form button { justify-self: start; margin-top: 6px; }
 .measurement { display: grid; gap: 5px; }
+.pole-letter { font-weight: 800; }
+[data-measure="attachment-a"] .pole-letter { color: var(--brand-dark); }
+[data-measure="attachment-b"] .pole-letter { color: #8b4521; }
 .measurement-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .measurement-fields input { width: 100%; }
 .measurement-fields label { display: grid; gap: 4px; font-size: 12px; }
@@ -45,4 +56,8 @@
 .sag-chart h3 { margin: 0 0 4px; color: var(--brand-dark); }
 .sag-chart-image { margin-top: 8px; overflow: auto; border: 1px solid var(--suite-border); border-radius: 8px; }
 .sag-chart img { display: block; width: 100%; min-width: 750px; height: auto; }
+@media (min-width: 651px) {
+  .assessment-results { margin-block-start: calc(var(--wire-label-line) + var(--form-gap)); gap: 14px; }
+  .assessment-results .result-basis { margin-block-start: 0; }
+}
 @media (max-width: 650px) { .assessment-grid { grid-template-columns: 1fr; } .mode-tabs { width: 100%; } .mode-tabs button { flex: 1; min-width: 0; } }
