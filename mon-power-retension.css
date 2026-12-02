@@ -27,11 +27,10 @@
   background: #eff8f1;
   border-color: #abe1b9;
   border-inline-start: 4px solid #245b38;
-  padding: 14px 16px;
 }
-.assessment-results .midspan-estimate.is-proposed .k { color: #245b38; font-size: 14px; font-weight: 700; }
-.assessment-results .midspan-estimate.is-proposed .v { color: #245b38; font-size: clamp(34px, 4.5vw, 44px); }
-.midspan-estimate .ice-note { margin: 4px 0 0; color: var(--suite-muted); font-size: 13px; }
+.assessment-results .midspan-estimate.is-proposed .k { color: #245b38; font-size: 13px; font-weight: 700; }
+.assessment-results .midspan-estimate.is-proposed .v { color: #245b38; font-size: 28px; }
+.midspan-estimate .ice-note { margin: 2px 0 0; color: var(--suite-muted); font-size: 12px; }
 .result-summary { margin: 0; color: var(--suite-muted); padding: 10px; border: 1px solid var(--suite-border); border-radius: 8px; }
 .result-summary[data-state="candidate"] { color: #245b38; background: #eff8f1; border-color: #abe1b9; }
 .warning { margin: 0; border: 1px solid #dfc680; border-radius: 8px; background: #fff8e8; color: #72530a; padding: 12px; font-size: 13px; }
