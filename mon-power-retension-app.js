@@ -47,6 +47,24 @@
       if (next !== undefined) { event.preventDefault(); activate(next, true); }
     });
   });
+  function displayWireName(wire, mode) {
+    if (mode !== "power") return wire.wire;
+    const multiplex = {
+      "6-duplex": "#6 ACSR DPX",
+      "4-triplex": "#4 AAAC TPX",
+      "1-0-triplex": "1/0 ACSR TPX",
+      "4-0-triplex": "4/0 ACSR TPX",
+      "1-0-quadruplex": "1/0 ACSR QPX",
+      "4-0-quadruplex": "4/0 ACSR QPX"
+    };
+    if (Object.hasOwn(multiplex, wire.type)) return multiplex[wire.type];
+    if (wire.type.startsWith("neutral-")) {
+      const match = wire.wire.match(/^(ACSR|AAAC|AAC|CU|COPPERWELD)\s+(\S+)/i);
+      if (match) return match[2] + " " + (match[1].toUpperCase() === "COPPERWELD" ? "Copperweld" : match[1].toUpperCase());
+    }
+    if (wire.type.startsWith("primary-")) return wire.wire.replace(/\s*\([^)]*\)\s*$/, "").replace(/\s+kcmil\s+/i, " ");
+    return wire.wire;
+  }
   panels.forEach(panel => {
     const mode = panel.dataset.mode;
     const form = panel.querySelector("form");
@@ -62,7 +80,7 @@
       for (const [label, wires] of Object.entries(groups)) {
         const group = document.createElement("optgroup");
         group.label = label;
-        for (const wire of wires) group.append(new Option(wire.wire, wire.type));
+        for (const wire of wires) group.append(new Option(displayWireName(wire, mode), wire.type));
         type.append(group);
       }
     }
