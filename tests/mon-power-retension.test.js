@@ -58,8 +58,26 @@ test("Power rounds to the nearest printed row, uses the longer row on ties, and 
   assert.match(core.powerSag("4-triplex", 180.5).message, /180 ft chart row appears in two sections/);
   assert.equal(core.powerSag("4-triplex", 180.5, "220").sag, 72);
   assert.equal(core.powerSag("4-triplex", 239.8).status, "ambiguous-cell");
-  assert.equal(core.powerSag(triplex, 99.9).status, "off-table");
   assert.equal(core.powerSag(triplex, 350.1).status, "off-table");
+});
+test("positive short power spans use the 100 ft row for every charted wire", () => {
+  for (const {type, charts} of Object.values(core.powerGroups).flat()) {
+    if (!charts?.length) continue;
+    const reference = core.powerSag(type, 100);
+    assert.ok(Number.isFinite(reference.sag), type);
+    for (const span of [0.5, 75, 99.9]) {
+      const short = core.powerSag(type, span);
+      assert.equal(short.sag, reference.sag, type + " at " + span + " ft");
+      assert.equal(short.status, reference.status, type);
+      assert.ok(short.basis.endsWith(span + " ft entered → 100 ft chart row"), type);
+    }
+  }
+  for (const span of [0, -1, NaN, Infinity]) {
+    assert.equal(core.powerSag("1-0-triplex", span).status, "off-table");
+  }
+  assert.equal(core.powerSag("1-0-triplex", 75, "220").status, "wrong-ruling");
+  assert.equal(core.powerSag("neutral-6-cu", 75).status, "no-chart");
+  assert.equal(core.powerSag("open-secondary", 75).status, "excluded");
 });
 test("primary measurements are reference only and open-wire secondary blocks assessment", () => {
   const text = "FirstEnergy excludes this conductor category from re-sagging";

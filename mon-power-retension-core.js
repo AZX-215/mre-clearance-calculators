@@ -146,7 +146,7 @@
     if (!chart) return { status: "no-chart", message: missingNeutralChart };
     const sections = sagRows[chart.id];
     const printedSpans = Object.values(sections).flatMap(rows => Object.keys(rows).map(Number)).sort((a, b) => a - b);
-    if (!Number.isFinite(span) || span < printedSpans[0] || span > printedSpans.at(-1)) return { status: "off-table" };
+    if (!Number.isFinite(span) || span <= 0 || span > printedSpans.at(-1)) return { status: "off-table" };
     const upperIndex = printedSpans.findIndex(value => value >= span);
     const upper = printedSpans[upperIndex];
     const lower = printedSpans[upperIndex - 1];
